@@ -3,7 +3,7 @@
     "name": "shard",
     "slug": "shard",
     "description": "Tell Shard a goal and it builds the plan: milestones, tasks and real dates scheduled around your week. Add a friend as your accountability partner so someone notices if you stop.",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "scheme": "shard",
     "web": {
       "favicon": "./assets/favicon.png"
@@ -54,21 +54,21 @@
         "backgroundColor": "#0a0a0f"
       },
       "package": "com.xavitech.shard",
-      "versionCode": 21,
+      "versionCode": 23,
       "permissions": [
         "CAMERA"
       ],
       "googleServicesFile": "./google-services.json"
     },
     "updates": {
-      "url": "https://u.expo.dev/531fcf58-99c3-489a-8d13-6f738e65b42d",
+      "url": "https://shard-server-production.up.railway.app/updates/manifest",
       "enabled": true,
       "fallbackToCacheTimeout": 0,
       "requestHeaders": {
         "expo-channel-name": "production"
       }
     },
-    "runtimeVersion": "1.0.4",
+    "runtimeVersion": "1.0.5",
     "extra": {
       "router": {},
       "eas": {

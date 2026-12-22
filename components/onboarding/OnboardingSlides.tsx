@@ -14,20 +14,20 @@ const { width: viewportWidth } = Dimensions.get('window');
 const slides = [
   {
     id: '1',
-    title: 'Turn goals into quests',
-    description: 'Transform your daily tasks into exciting challenges and track your progress with a gamified experience.',
-    icon: '🎯',
+    title: 'Finish the course you started',
+    description: 'Paste a YouTube playlist or a course outline. Shard turns it into sessions with real dates.',
+    icon: '📚',
   },
   {
     id: '2',
-    title: 'Earn XP and level up',
-    description: 'Gain experience points for completing tasks and unlock achievements as you progress.',
-    icon: '✨',
+    title: 'Fall behind without quitting',
+    description: 'Miss a session and you choose: move it or drop it. Nothing piles up in silence.',
+    icon: '🗓️',
   },
   {
     id: '3',
-    title: 'Collaborate or go solo',
-    description: 'Team up with friends to achieve common goals or focus on your personal journey.',
+    title: 'Someone gets told if you stop',
+    description: 'Pick one friend. If you miss work and go quiet for 3 days, Shard lets them know.',
     icon: '👥',
   },
 ];

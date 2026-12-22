@@ -703,6 +703,9 @@ const EditShard = () => {
               <Text className={`mb-3 text-xs font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 Add from Friends
               </Text>
+              <Text className="mb-3 text-xs text-gray-500">
+                Accountability partners get told if you miss work and go quiet for 3 days.
+              </Text>
               {friends
                 .filter((f) => !selectedParticipants.some((p) => p.userId === f.id))
                 .map((friend) => (

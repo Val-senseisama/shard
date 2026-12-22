@@ -267,6 +267,7 @@ const Notifications = () => {
       case 'friend_request':
       case 'friend_accepted':
       case 'friend_overtook':
+      case 'partner_progress':
         return 'people-outline';
       case 'tasks_missed':
       case 'quest_overdue':

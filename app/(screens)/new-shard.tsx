@@ -610,6 +610,11 @@ const FriendSelection = ({
                     })}
                   </View>
                 )}
+                {selection?.role === 'accountability_partner' && (
+                  <Text className="mt-2 text-xs" style={{ color: c.textDim }}>
+                    {friend.username} gets told if you miss work and go quiet for 3 days.
+                  </Text>
+                )}
               </View>
             );
           })}
