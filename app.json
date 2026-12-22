@@ -54,7 +54,7 @@
         "backgroundColor": "#0a0a0f"
       },
       "package": "com.xavitech.shard",
-      "versionCode": 23,
+      "versionCode": 24,
       "permissions": [
         "CAMERA"
       ],

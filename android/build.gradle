@@ -1,6 +1,12 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
 buildscript {
+  // Google Play requires target 36. Expo 53 defaults to 35, and keeps these if set first.
+  ext {
+    compileSdkVersion = 36
+    targetSdkVersion = 36
+    buildToolsVersion = '36.0.0'
+  }
   repositories {
     google()
     mavenCentral()
