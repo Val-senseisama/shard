@@ -397,6 +397,11 @@ const Account = () => {
             label: 'Productivity Insights',
             action: () => router.push('/(screens)/productivity'),
           },
+          {
+            icon: 'calendar-outline',
+            label: 'Your Week',
+            action: () => router.push('/(screens)/weekly-review'),
+          },
         ],
       },
       {

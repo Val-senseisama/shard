@@ -73,9 +73,10 @@ const orderPlans = (pkgs: any[]): any[] =>
 
 // Reason-specific line shown when the paywall is opened from a cap-hit.
 const SOURCE_REASON: Record<string, string> = {
-  ai_credits: "You're out of free AI quests this month.",
+  ai_credits: "You're out of free AI credits this month.",
   shard_limit: "You've reached your 3-shard free limit.",
   collaborator_limit: 'Your free plan includes 1 collaborator per shard.',
+  weekly_review: 'A written reading of your week, every week.',
   team_limit: 'Upgrade to create larger teams.',
   first_completion: 'Your free Pro run ends here — it lasted until you finished something.',
 };

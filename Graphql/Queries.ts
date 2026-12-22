@@ -732,3 +732,38 @@ export const GET_SHARE_CARD = gql`
     }
   }
 `;
+
+export const GET_DUE_QUESTIONS = gql`
+  query GetDueQuestions {
+    getDueQuestions {
+      total
+      questions {
+        id
+        checkId
+        goalTitle
+        taskTitle
+        q
+        options
+      }
+    }
+  }
+`;
+
+export const GET_WEEKLY_REVIEW = gql`
+  query GetWeeklyReview {
+    getWeeklyReview {
+      weekStart
+      weekEnd
+      done
+      missed
+      goals {
+        title
+        done
+        missed
+      }
+      change
+      lastChange
+      reading
+    }
+  }
+`;

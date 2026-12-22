@@ -105,7 +105,7 @@ const TabItem = ({
           // the parent's and is untouched — the label just appears with it
           // instead of animating its own way in.
           <Text
-            numberOfLines={1}
+            numberOfLines={1} maxFontSizeMultiplier={1}
             style={{ marginLeft: 7, fontFamily: FONT.semibold, fontSize: 11, color: c.violet }}>
             {LABELS[route.name]}
           </Text>

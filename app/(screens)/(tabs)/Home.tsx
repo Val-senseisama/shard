@@ -34,6 +34,7 @@ import { avatarUri } from '~/helpers/avatarUri';
 import { ACCENT } from '~/components/shard/constants';
 import { hud, FONT, HudLabel, Mono, ShardBar, RADIUS } from '~/components/hud';
 import TodayCard from '~/components/home/TodayCard';
+import LookBackRows from '~/components/home/LookBackRows';
 import RankCard from '~/components/home/RankCard';
 import NextAchievementRow from '~/components/home/NextAchievementRow';
 import EarnedBadgeStrip from '~/components/home/EarnedBadgeStrip';
@@ -119,7 +120,13 @@ const Home = () => {
       // Today and Rank cards too, which own their own queries, plus the bell's
       // unread count and the achievement progress under the level.
       client.refetchQueries({
-        include: ['GetMySchedule', 'GetLeaderboard', 'GetUnreadNotificationCount', 'GetAchievements'],
+        include: [
+          'GetMySchedule',
+          'GetLeaderboard',
+          'GetUnreadNotificationCount',
+          'GetAchievements',
+          'GetDueQuestions',
+        ],
       }),
     ]);
     setRefreshing(false);
@@ -153,17 +160,6 @@ const Home = () => {
    * strip and the user's text-size setting, so no constant would be right.
    */
   const [headerHeight, setHeaderHeight] = useState(0);
-
-  // The badge strip changes the header's natural height, and the measurement
-  // below is deliberately one-shot — once a height is latched the header is
-  // driven at that height, so anything that appears afterwards is clipped
-  // rather than given room. Dropping back to 0 releases the driven height for
-  // exactly one frame so the next onLayout reads the real thing. Keyed on
-  // presence, not count: five badges and one occupy the same row.
-  const hasBadges = (user?.achievements?.length ?? 0) > 0;
-  React.useEffect(() => {
-    setHeaderHeight(0);
-  }, [hasBadges]);
 
   const paddingAnimatedStyle = useAnimatedStyle(() => {
     if (!headerHeight) return {};
@@ -212,6 +208,7 @@ const Home = () => {
     () => (
       <>
         <TodayCard isDark={isDark} />
+        <LookBackRows isDark={isDark} />
         {/* Revealed once there's someone to compete with, or something to show
             off. Before that it's a dead end taking attention from the first
             quest — see helpers/unlocks.ts. */}
@@ -242,18 +239,6 @@ const Home = () => {
       <SafeAreaView style={{ flex: 1, backgroundColor: outerBg }}>
         {/* Header */}
         <Animated.View
-          onLayout={(e) => {
-            const h = e.nativeEvent.layout.height;
-            // Only take the first, uncollapsed measurement — re-measuring while
-            // the header is mid-collapse would feed its own output back in.
-            //
-            // `h` already includes paddingTop + paddingBottom, so it is the
-            // natural height as-is; the previous `h + 28` double-counted that
-            // padding and left the header 28px too tall at rest. Wait for
-            // `user` so we measure the real row rather than HeaderSkeleton,
-            // which is a different height.
-            if (h > 0 && headerHeight === 0 && user) setHeaderHeight(h);
-          }}
           style={[
             {
               flexDirection: 'row',
@@ -267,8 +252,16 @@ const Home = () => {
             },
             paddingAnimatedStyle,
           ]}>
+          {/* Measured here, not on the box above: the box is driven to a height, but its
+              contents keep their natural one, so badges or a longer name that load
+              later still get their room. 28 is the box's vertical padding. */}
           <Animated.View
-            style={[{ flexDirection: 'row', alignItems: 'center', gap: 12 }, avatarAnimatedStyle]}>
+            onLayout={(e) => setHeaderHeight(Math.ceil(e.nativeEvent.layout.height) + 28)}
+            style={[
+              // Shrinks so large text can't push the bell off the screen.
+              { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1, marginRight: 12 },
+              avatarAnimatedStyle,
+            ]}>
             {!user ? (
               <HeaderSkeleton />
             ) : (
@@ -278,7 +271,7 @@ const Home = () => {
                   style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: ACCENT }}
                   resizeMode="cover"
                 />
-                <View>
+                <View style={{ flexShrink: 1 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <HudLabel color={subColor} size={12}>Welcome back</HudLabel>
                     {(user?.subscriptionTier === 'pro' || user?.isInTrial) && (

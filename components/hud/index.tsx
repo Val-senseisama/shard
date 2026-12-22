@@ -108,7 +108,8 @@ export const HudButton = ({
   const isDisabled = disabled || loading;
 
   const fg =
-    variant === 'primary' ? '#fff' : variant === 'danger' ? c.danger : variant === 'ghost' ? c.textDim : c.text;
+    // White on the pale disabled fill was unreadable in light mode.
+    variant === 'primary' ? (disabled && !loading ? c.textDim : '#fff') : variant === 'danger' ? c.danger : variant === 'ghost' ? c.textDim : c.text;
 
   const body = (
     <>
@@ -140,7 +141,7 @@ export const HudButton = ({
     // if a call site ever needs a full-width button inside a row, that wants
     // `flex: 1` on AnimatedPressable's containerStyle, not this.
     alignSelf: fullWidth ? 'stretch' : 'flex-start',
-    opacity: isDisabled ? 0.55 : 1,
+    opacity: loading ? 0.8 : disabled ? (variant === 'primary' ? 1 : 0.55) : 1,
     overflow: 'hidden',
   };
 
@@ -157,7 +158,8 @@ export const HudButton = ({
       style={style}>
       {variant === 'primary' ? (
         <LinearGradient
-          colors={isDisabled ? [c.track, c.track] : [c.violet, c.violetDeep]}
+          // Loading keeps the violet, or its white spinner disappears.
+          colors={disabled && !loading ? [c.track, c.track] : [c.violet, c.violetDeep]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={shell}>

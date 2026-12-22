@@ -16,6 +16,7 @@ import Animated, { LinearTransition } from 'react-native-reanimated';
 import AnimatedPressable from '~/components/AnimatedPressable';
 import CelebrationOverlay from '~/components/CelebrationOverlay';
 import TaskCheck, { TaskTitle } from '~/components/TaskCheck';
+import { accentText } from '~/components/review/ReviewScreen';
 import { haptic } from '~/helpers/motion';
 import { hud, FONT, HudLabel, Num, ShardBar, HudSkeleton, RADIUS } from '~/components/hud';
 
@@ -23,6 +24,14 @@ import { hud, FONT, HudLabel, Num, ShardBar, HudSkeleton, RADIUS } from '~/compo
 const rowLayout = LinearTransition.duration(200);
 
 const MAX_ROWS = 4;
+
+const lookBack = (task: ScheduleTask) => {
+  const [miniGoalId, taskIndex] = task.id.split('-');
+  router.push({
+    pathname: '/(screens)/session-check',
+    params: { shardId: task.shardId, miniGoalId, taskIndex, title: task.title },
+  });
+};
 
 const TaskRow = ({
   task,
@@ -148,6 +157,8 @@ const TodayCard = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
   // A task already being completed must not be submitted twice; the second
   // request returns success with xpEarned: 0 and would show a "+0 XP" party.
   const inFlight = useRef<Set<string>>(new Set());
+  // The task behind the celebration on screen, for its "How did it go?" button.
+  const lastDone = useRef<ScheduleTask | null>(null);
 
   const [completeTask] = useOfflineMutation('COMPLETE_TASK', COMPLETE_TASK, {
     onCompleted: (result: any) => {
@@ -227,6 +238,7 @@ const TodayCard = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
         } else {
           haptic.complete();
           markLocalComplete(task.id);
+          lastDone.current = task;
           await completeTask(vars);
         }
       } catch (err) {
@@ -277,6 +289,11 @@ const TodayCard = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
   // Most recently completed task that's still inside the undo window.
   const lastUndoable = todaysTasks
     .filter(canUndo)
+    .sort((a, b) => Number(b.completedAt) - Number(a.completedAt))[0];
+
+  // Stays after the celebration has gone, for anyone who wasn't ready then.
+  const latestDone = todaysTasks
+    .filter((t) => t.completed && t.completedAt)
     .sort((a, b) => Number(b.completedAt) - Number(a.completedAt))[0];
 
   return (
@@ -415,6 +432,21 @@ const TodayCard = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
             )}
           </View>
         )}
+
+        {!initialLoading && latestDone && (
+          <AnimatedPressable
+            scaleDown={0.98}
+            onPress={() => lookBack(latestDone)}
+            accessibilityRole="button"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, marginTop: 6 }}>
+            <Ionicons name="chatbubble-ellipses-outline" size={15} color={c.violet} />
+            <Text
+              numberOfLines={1}
+              style={{ flex: 1, fontSize: 13, fontFamily: FONT.semibold, color: accentText(isDark) }}>
+              How did “{latestDone.title}” go?
+            </Text>
+          </AnimatedPressable>
+        )}
       </View>
 
       <CelebrationOverlay
@@ -423,6 +455,7 @@ const TodayCard = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
         leveledUp={celebration?.leveledUp ?? false}
         newLevel={celebration?.newLevel ?? 1}
         onClose={() => setCelebration(null)}
+        onLookBack={() => lastDone.current && lookBack(lastDone.current)}
       />
     </>
   );

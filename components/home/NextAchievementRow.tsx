@@ -67,8 +67,8 @@ const NextAchievementRow = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 10,
-        marginHorizontal: 16,
-        marginBottom: 12,
+        // The list already pads its sides; more here made this row narrower than the rest.
+        marginTop: 12,
         paddingVertical: 10,
         paddingHorizontal: 12,
         borderRadius: RADIUS.md,

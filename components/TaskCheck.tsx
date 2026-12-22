@@ -179,7 +179,8 @@ export function TaskTitle({
   }));
 
   return (
-    <View style={{ justifyContent: 'center' }}>
+    // Only as wide as the title, so the line stops where the words do.
+    <View style={{ justifyContent: 'center', alignSelf: 'flex-start', maxWidth: '100%' }}>
       <Animated.Text style={[{ fontSize: size }, textStyle, style]} numberOfLines={1}>
         {children}
       </Animated.Text>

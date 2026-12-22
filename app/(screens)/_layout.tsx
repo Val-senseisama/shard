@@ -32,6 +32,9 @@ export default function ScreensLayout() {
       <Stack.Screen name="shard-info" />
       <Stack.Screen name="team-detail" />
       <Stack.Screen name="backlog" />
+      <Stack.Screen name="session-check" />
+      <Stack.Screen name="review" />
+      <Stack.Screen name="weekly-review" />
       <Stack.Screen name="edit-profile" />
       <Stack.Screen name="subscribe-pro" />
       <Stack.Screen name="notification-settings" />

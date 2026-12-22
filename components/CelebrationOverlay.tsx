@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
-import { View, Text, Pressable, useWindowDimensions, StyleSheet } from 'react-native';
+import { View, Text, Modal, Pressable, useWindowDimensions, StyleSheet } from 'react-native';
 import { brand } from '~/components/hud';
 import { useColorScheme } from '~/hooks/useColorScheme';
 import { LinearGradient } from 'expo-linear-gradient';
-import { hud, FONT, Num, SHARD_GRADIENT } from './hud';
+import { hud, FONT, HudButton, Num, SHARD_GRADIENT } from './hud';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -24,6 +24,8 @@ interface CelebrationOverlayProps {
   leveledUp?: boolean;
   newLevel?: number;
   onClose: () => void;
+  /** Offer to look back on the task. Closes the overlay first. */
+  onLookBack?: () => void;
 }
 
 const PARTICLE_COUNT = 30;
@@ -34,9 +36,11 @@ const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
   leveledUp,
   newLevel,
   onClose,
+  onLookBack,
 }) => {
   const { width, height } = useWindowDimensions();
-  const c = hud(useColorScheme() === 'dark');
+  const isDark = useColorScheme() === 'dark';
+  const c = hud(isDark);
   const opacity = useSharedValue(0);
   const scale = useSharedValue(0.5);
 
@@ -50,9 +54,13 @@ const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
       scale.value = withSpring(1);
 
       // Auto close after animation
-      const timeout = setTimeout(() => {
-        handleClose();
-      }, 3500);
+      const timeout = setTimeout(
+        () => {
+          handleClose();
+          // Longer when there's a button to read and reach.
+        },
+        onLookBack ? 6000 : 3500
+      );
 
       return () => clearTimeout(timeout);
     }
@@ -76,56 +84,82 @@ const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
   if (!visible) return null;
 
   return (
-    // Blocks the screen behind it — a tap used to fall straight through the
+    // A Modal, because this is mounted inside a list on Home and could only dim that
+    // list. Blocks the screen behind it — a tap used to fall straight through the
     // overlay and hit whatever was underneath.
-    <Animated.View style={[styles.container, containerStyle]}>
-      <Pressable style={StyleSheet.absoluteFill} onPress={handleClose} />
+    <Modal
+      visible
+      transparent
+      statusBarTranslucent
+      animationType="none"
+      onRequestClose={handleClose}>
+      <Animated.View style={[styles.container, containerStyle]}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={handleClose} />
 
-      {/* Confetti Particles */}
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        {Array.from({ length: PARTICLE_COUNT }).map((_, i) => (
-          <ConfettiParticle key={i} index={i} width={width} height={height} />
-        ))}
-      </View>
-
-      <Animated.View style={[styles.content, contentStyle]} pointerEvents="box-none">
-        <View style={[styles.card, { backgroundColor: c.panel, borderColor: c.panelBorderStrong }]}>
-          {/* The shard mark, not a generic green tick */}
-          <View style={styles.crystalWrap}>
-            <LinearGradient
-              colors={SHARD_GRADIENT}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.crystal}>
-              <View style={{ transform: [{ rotate: '-45deg' }] }}>
-                <Ionicons name="checkmark" size={30} color="#fff" />
-              </View>
-            </LinearGradient>
-          </View>
-
-          <Text style={[styles.title, { color: c.text, fontFamily: FONT.extrabold }]}>
-            {leveledUp ? 'Level up!' : 'Task complete'}
-          </Text>
-
-          <View style={[styles.rewardContainer, { backgroundColor: 'rgba(245,165,36,0.12)', borderColor: 'rgba(245,165,36,0.30)' }]}>
-            <Num color={c.ember} size={18}>
-              +{xpEarned} XP
-            </Num>
-          </View>
-
-          {leveledUp && (
-            <View style={styles.levelUpContainer}>
-              <Text style={{ fontSize: 14, fontFamily: FONT.regular, color: c.textDim }}>
-                You reached{' '}
-                <Num color={c.violet} size={14}>
-                  Level {newLevel}
-                </Num>
-              </Text>
-            </View>
-          )}
+        {/* Confetti Particles */}
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          {Array.from({ length: PARTICLE_COUNT }).map((_, i) => (
+            <ConfettiParticle key={i} index={i} width={width} height={height} />
+          ))}
         </View>
+
+        <Animated.View style={[styles.content, contentStyle]} pointerEvents="box-none">
+          <View
+            style={[styles.card, { backgroundColor: c.panel, borderColor: c.panelBorderStrong }]}>
+            {/* The shard mark, not a generic green tick */}
+            <View style={styles.crystalWrap}>
+              <LinearGradient
+                colors={SHARD_GRADIENT}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.crystal}>
+                <View style={{ transform: [{ rotate: '-45deg' }] }}>
+                  <Ionicons name="checkmark" size={30} color="#fff" />
+                </View>
+              </LinearGradient>
+            </View>
+
+            <Text style={[styles.title, { color: c.text, fontFamily: FONT.extrabold }]}>
+              {leveledUp ? 'Level up!' : 'Task complete'}
+            </Text>
+
+            <View
+              style={[
+                styles.rewardContainer,
+                { backgroundColor: 'rgba(245,165,36,0.12)', borderColor: 'rgba(245,165,36,0.30)' },
+              ]}>
+              <Num color={c.ember} size={18}>
+                +{xpEarned} XP
+              </Num>
+            </View>
+
+            {leveledUp && (
+              <View style={styles.levelUpContainer}>
+                <Text style={{ fontSize: 14, fontFamily: FONT.regular, color: c.textDim }}>
+                  You reached{' '}
+                  <Num color={c.violet} size={14}>
+                    Level {newLevel}
+                  </Num>
+                </Text>
+              </View>
+            )}
+
+            {onLookBack && (
+              <HudButton
+                label="How did it go?"
+                onPress={() => {
+                  onClose();
+                  onLookBack();
+                }}
+                isDark={isDark}
+                variant="secondary"
+                style={{ marginTop: 18 }}
+              />
+            )}
+          </View>
+        </Animated.View>
       </Animated.View>
-    </Animated.View>
+    </Modal>
   );
 };
 
@@ -185,7 +219,14 @@ const ConfettiParticle = ({
   }));
 
   // The app's palette — violet / cyan refraction / ember — not generic rainbow.
-  const colors = [brand.violet, brand.violetLight, '#48E0EE', '#F5A524', brand.violetDeep, '#FFFFFF'];
+  const colors = [
+    brand.violet,
+    brand.violetLight,
+    '#48E0EE',
+    '#F5A524',
+    brand.violetDeep,
+    '#FFFFFF',
+  ];
   const color = colors[index % colors.length];
 
   return <Animated.View style={[styles.particle, style, { backgroundColor: color }]} />;

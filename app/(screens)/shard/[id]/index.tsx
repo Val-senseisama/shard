@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, memo } from 'react';
+import React, { useState, useMemo, useCallback, useRef, memo } from 'react';
 import {
   View,
   Text,
@@ -729,6 +729,9 @@ const ShardDetail = () => {
     }
   }, [refetchShard, refetchSchedule, refetchAnalytics, addAlert]);
 
+  // The task behind the celebration, for its "How did it go?" button.
+  const lastDone = useRef<{ miniGoalId: string; taskIndex: number } | null>(null);
+
   const handleCompleteTask = useCallback(
     async (miniGoalId: string, taskIndex: number, currentStatus: boolean) => {
       // Fires here, on the tap, not after the round-trip — feedback has to land
@@ -768,6 +771,7 @@ const ShardDetail = () => {
             leveledUp: data.completeTask.xpResult?.leveledUp,
             newLevel: data.completeTask.xpResult?.newLevel,
           });
+          lastDone.current = { miniGoalId, taskIndex };
           setShowCelebration(true);
           refetchAll();
         } else {
@@ -1039,6 +1043,15 @@ const ShardDetail = () => {
         leveledUp={celebrationData.leveledUp}
         newLevel={celebrationData.newLevel}
         onClose={handleCloseCelebration}
+        onLookBack={() => {
+          const done = lastDone.current;
+          if (!done) return;
+          const goal = shard.minigoals?.find((g: any) => g.id === done.miniGoalId);
+          router.push({
+            pathname: '/(screens)/session-check',
+            params: { shardId: id, ...done, title: goal?.tasks?.[done.taskIndex]?.title },
+          });
+        }}
       />
 
       <CatchUpSheet

@@ -88,55 +88,59 @@ const WidgetPromptCard = ({ isDark }: { isDark: boolean }) => {
   if (!visible) return null;
 
   return (
-    <Animated.View
-      entering={FadeIn.duration(200)}
-      style={{
-        backgroundColor: c.panel,
-        borderRadius: RADIUS.md,
-        borderWidth: 1,
-        borderColor: c.panelBorder,
-        padding: 16,
-        marginTop: 16,
-        flexDirection: 'row',
-        gap: 12,
-      }}>
-      {/* The wordmark's shard, the same mark the widget itself carries — this
+    // The plain View holds the place. A view with an `entering` animation keeps the
+    // position it mounted at, so it sat on top of the rows that load above it.
+    <View>
+      <Animated.View
+        entering={FadeIn.duration(200)}
+        style={{
+          backgroundColor: c.panel,
+          borderRadius: RADIUS.md,
+          borderWidth: 1,
+          borderColor: c.panelBorder,
+          padding: 16,
+          marginTop: 16,
+          flexDirection: 'row',
+          gap: 12,
+        }}>
+        {/* The wordmark's shard, the same mark the widget itself carries — this
           card is a picture of what the user is about to get. */}
-      <Text style={{ fontSize: 20, color: c.violet, lineHeight: 24 }}>▲</Text>
+        <Text style={{ fontSize: 20, color: c.violet, lineHeight: 24 }}>▲</Text>
 
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 15, fontFamily: FONT.bold, color: c.text }}>
-          Keep your streak on the home screen
-        </Text>
-        <Text
-          style={{
-            fontSize: 13,
-            fontFamily: FONT.regular,
-            color: c.textDim,
-            marginTop: 3,
-            lineHeight: 19,
-          }}>
-          One tap to finish today's task without opening Shard.
-        </Text>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 15, fontFamily: FONT.bold, color: c.text }}>
+            Keep your streak on the home screen
+          </Text>
+          <Text
+            style={{
+              fontSize: 13,
+              fontFamily: FONT.regular,
+              color: c.textDim,
+              marginTop: 3,
+              lineHeight: 19,
+            }}>
+            One tap to finish today's task without opening Shard.
+          </Text>
 
-        {/* Spacing goes on a wrapper, not HudButton's `style`: that prop lands
+          {/* Spacing goes on a wrapper, not HudButton's `style`: that prop lands
             on AnimatedPressable's *inner* view, which is the trap documented on
             the component. */}
-        <View style={{ marginTop: 12, alignSelf: 'flex-start' }}>
-          <HudButton label="Add widget" onPress={onAdd} isDark={isDark} size="sm" />
+          <View style={{ marginTop: 12, alignSelf: 'flex-start' }}>
+            <HudButton label="Add widget" onPress={onAdd} isDark={isDark} size="sm" />
+          </View>
         </View>
-      </View>
 
-      <AnimatedPressable
-        onPress={onDismiss}
-        scaleDown={0.9}
-        hitSlop={10}
-        accessibilityRole="button"
-        accessibilityLabel="Dismiss widget suggestion"
-        containerStyle={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="close" size={18} color={c.textFaint} />
-      </AnimatedPressable>
-    </Animated.View>
+        <AnimatedPressable
+          onPress={onDismiss}
+          scaleDown={0.9}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss widget suggestion"
+          containerStyle={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="close" size={18} color={c.textFaint} />
+        </AnimatedPressable>
+      </Animated.View>
+    </View>
   );
 };
 

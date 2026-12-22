@@ -1159,3 +1159,72 @@ export const REFLOW_SCHEDULE = gql`
   }
 `;
 
+export const START_SESSION_CHECK = gql`
+  mutation StartSessionCheck($shardId: ID!, $miniGoalId: ID!, $taskIndex: Int!, $note: String!) {
+    startSessionCheck(
+      shardId: $shardId
+      miniGoalId: $miniGoalId
+      taskIndex: $taskIndex
+      note: $note
+    ) {
+      success
+      message
+      needsUpgrade
+      check {
+        id
+        kind
+        feedback
+        nextStep
+        questions {
+          id
+          checkId
+          goalTitle
+          taskTitle
+          q
+          options
+        }
+      }
+    }
+  }
+`;
+
+export const ANSWER_QUESTION = gql`
+  mutation AnswerQuestion($checkId: ID!, $questionId: ID!, $choice: Int!) {
+    answerQuestion(checkId: $checkId, questionId: $questionId, choice: $choice) {
+      success
+      message
+      correct
+      answer
+      why
+    }
+  }
+`;
+
+export const DROP_QUESTION = gql`
+  mutation DropQuestion($checkId: ID!, $questionId: ID!) {
+    dropQuestion(checkId: $checkId, questionId: $questionId) {
+      success
+      message
+    }
+  }
+`;
+
+export const SET_WEEKLY_CHANGE = gql`
+  mutation SetWeeklyChange($change: String!) {
+    setWeeklyChange(change: $change) {
+      success
+      message
+    }
+  }
+`;
+
+export const READ_MY_WEEK = gql`
+  mutation ReadMyWeek {
+    readMyWeek {
+      success
+      message
+      needsUpgrade
+      reading
+    }
+  }
+`;
