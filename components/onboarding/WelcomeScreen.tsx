@@ -150,11 +150,11 @@ export default function WelcomeScreen() {
                 lineHeight: 40,
                 marginBottom: 12,
               }}>
-              Goals become{'\n'}
-              <Text style={{ color: '#7c3aed' }}>quests.</Text>
+              Finish the course{'\n'}
+              <Text style={{ color: brand.violetLight }}>you started.</Text>
             </Text>
             <Text style={{ fontSize: 16, color: '#9ca3af', textAlign: 'center', lineHeight: 24 }}>
-              Track progress. Earn XP.{'\n'}Achieve with friends.
+              Get a plan with real dates.{'\n'}Pick a friend who gets told if you stop.
             </Text>
           </Animated.View>
         </View>
@@ -194,7 +194,7 @@ export default function WelcomeScreen() {
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <Text style={{ fontSize: 17, fontFamily: FONT.semibold, color: '#7c3aed' }}>Log In</Text>
+            <Text style={{ fontSize: 17, fontFamily: FONT.semibold, color: brand.violetLight }}>Log In</Text>
           </AnimatedPressable>
         </Animated.View>
         </View>

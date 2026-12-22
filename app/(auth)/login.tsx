@@ -199,7 +199,7 @@ const Login = () => {
           {/* Wordmark + status line */}
           <View style={{ alignItems: 'center', marginBottom: 30 }}>
             <WordMark size={34} color={c.text} accent={c.violet} />
-            <HudLabel color={c.textDim} style={{ marginTop: 12 }}>◇ Welcome back, adventurer</HudLabel>
+            <HudLabel color={c.textDim} style={{ marginTop: 12 }}>Welcome back</HudLabel>
           </View>
 
           {/* Access panel */}
