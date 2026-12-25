@@ -11,12 +11,13 @@ import Toast from 'react-native-toast-message';
 import DrawerNavigation from '@/components/DrawerNavigation';
 import AnimatedPressable from '~/components/AnimatedPressable';
 import TaskCheck, { TaskTitle } from '~/components/TaskCheck';
+import RestartSheet from '~/components/RestartSheet';
 import RescheduleSheet, { type RescheduleTarget } from '~/components/RescheduleSheet';
 import { useUserStore } from '~/store/user.store';
 import type { ScheduleTask } from '~/store/schedule.store';
 import { selectOverdue, taskIndexOf, daysFromToday } from '~/helpers/todayPlan';
 import { haptic } from '~/helpers/motion';
-import { hud, FONT, Num, RADIUS, HudLabel } from '~/components/hud';
+import { hud, FONT, Num, RADIUS, HudButton, HudLabel } from '~/components/hud';
 
 /**
  * Everything that slipped, and the three things you can do about it.
@@ -36,6 +37,8 @@ const Backlog = () => {
   const user = useUserStore((state) => state.user);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [rescheduling, setRescheduling] = useState<RescheduleTarget | null>(null);
+
+  const [restarting, setRestarting] = useState(false);
 
   const { data, loading, refetch } = useQuery(GET_MY_SCHEDULE, {
     fetchPolicy: 'cache-and-network',
@@ -239,9 +242,21 @@ const Backlog = () => {
             }
             ListHeaderComponent={
               overdueTasks.length > 0 ? (
-                <HudLabel color={c.textDim} size={13} style={{ marginBottom: 12 }}>
-                  Do it, move it, or drop it — anything but leave it here.
-                </HudLabel>
+                <View style={{ marginBottom: 16, gap: 12 }}>
+                  <HudLabel color={c.textDim} size={13}>
+                    Do it, move it, or drop it — anything but leave it here.
+                  </HudLabel>
+                  {overdueTasks.length > 1 && (
+                    <HudButton
+                      label="Restart from today"
+                      icon="refresh"
+                      size="md"
+                      onPress={() => setRestarting(true)}
+                      isDark={isDark}
+                      fullWidth
+                    />
+                  )}
+                </View>
               ) : null
             }
             ListEmptyComponent={
@@ -267,6 +282,8 @@ const Backlog = () => {
           />
         )}
       </SafeAreaView>
+
+      <RestartSheet visible={restarting} onClose={() => setRestarting(false)} isDark={isDark} />
 
       <RescheduleSheet
         visible={rescheduling !== null}

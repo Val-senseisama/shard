@@ -86,7 +86,6 @@ export const GET_FRIENDS = gql`
         id
         username
         profilePic
-        email
         isOnline
         lastActive
       }

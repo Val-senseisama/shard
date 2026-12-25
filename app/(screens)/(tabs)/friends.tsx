@@ -201,7 +201,6 @@ const FriendCard = ({
               friendId: friend.id,
               username: friend.username,
               profilePic: friend.profilePic || '',
-              email: friend.email || '',
               isOnline: friend.isOnline ? '1' : '0',
             },
           })
@@ -235,7 +234,7 @@ const FriendCard = ({
               ? 'Online now'
               : lastActiveText
                 ? `Active ${lastActiveText}`
-                : friend.email}
+                : 'Offline'}
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={c.textFaint} />
@@ -579,8 +578,7 @@ const CreateTeamModal = ({
 
   const filtered = friends.filter(
     (f) =>
-      f.username.toLowerCase().includes(search.toLowerCase()) ||
-      f.email?.toLowerCase().includes(search.toLowerCase())
+      f.username.toLowerCase().includes(search.toLowerCase())
   );
 
   const toggle = (id: string) => {
@@ -736,11 +734,6 @@ const CreateTeamModal = ({
                     <Text style={{ fontSize: 14, fontFamily: FONT.semibold, color: c.text }}>
                       {f.username}
                     </Text>
-                    {f.email && (
-                      <Text style={{ fontSize: 12, fontFamily: FONT.regular, color: c.textDim }}>
-                        {f.email}
-                      </Text>
-                    )}
                   </View>
                   <View
                     style={{
@@ -1058,8 +1051,7 @@ const Friends = () => {
   const localFiltered = isSearching
     ? friends.filter(
         (f) =>
-          f.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          f.email?.toLowerCase().includes(searchQuery.toLowerCase())
+          f.username.toLowerCase().includes(searchQuery.toLowerCase())
       )
     : friends;
   const serverResults = searchResults.filter((u) => !friends.some((f) => f.id === u.id));

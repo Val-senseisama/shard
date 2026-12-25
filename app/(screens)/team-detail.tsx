@@ -422,11 +422,6 @@ export default function TeamDetail() {
                         <Text style={{ fontSize: 14, fontFamily: FONT.semibold, color: theme.text }}>
                           {f.username}
                         </Text>
-                        {f.email && (
-                          <Text style={{ fontSize: 12, color: theme.textSecondary }}>
-                            {f.email}
-                          </Text>
-                        )}
                       </View>
                       <View
                         style={{

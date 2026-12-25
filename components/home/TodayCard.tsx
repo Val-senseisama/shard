@@ -10,10 +10,11 @@ import { COMPLETE_TASK, UNCOMPLETE_TASK } from '~/Graphql/Mutations';
 import { useOfflineMutation } from '~/hooks/useOfflineMutation';
 import { useScheduleStore, ScheduleTask } from '~/store/schedule.store';
 import { useUserStore } from '~/store/user.store';
-import { buildTodayPlan, daysFromToday } from '~/helpers/todayPlan';
+import { buildTodayPlan, daysFromToday, selectOverdue } from '~/helpers/todayPlan';
 import { canUndo } from '~/helpers/undo';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 import AnimatedPressable from '~/components/AnimatedPressable';
+import RestartSheet from '~/components/RestartSheet';
 import CelebrationOverlay from '~/components/CelebrationOverlay';
 import TaskCheck, { TaskTitle } from '~/components/TaskCheck';
 import { accentText } from '~/components/review/ReviewScreen';
@@ -24,6 +25,8 @@ import { hud, FONT, HudLabel, Num, ShardBar, HudSkeleton, RADIUS } from '~/compo
 const rowLayout = LinearTransition.duration(200);
 
 const MAX_ROWS = 4;
+/** Fewer than this is quicker to sort out one by one in the backlog. */
+const RESTART_AT = 3;
 
 const lookBack = (task: ScheduleTask) => {
   const [miniGoalId, taskIndex] = task.id.split('-');
@@ -153,6 +156,8 @@ const TodayCard = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
     [tasks, questData]
   );
   const todaysTasks = plan.tasks;
+  const lateCount = useMemo(() => selectOverdue(tasks).length, [tasks]);
+  const [restarting, setRestarting] = useState(false);
 
   // A task already being completed must not be submitted twice; the second
   // request returns success with xpEarned: 0 and would show a "+0 XP" party.
@@ -433,6 +438,23 @@ const TodayCard = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
           </View>
         )}
 
+        {!initialLoading && lateCount >= RESTART_AT && (
+          <AnimatedPressable
+            scaleDown={0.98}
+            onPress={() => setRestarting(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`${lateCount} tasks late. Restart from today`}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, marginTop: 6 }}>
+            <Ionicons name="refresh" size={15} color={c.violet} />
+            <Text style={{ flex: 1, fontSize: 13, fontFamily: FONT.semibold, color: accentText(isDark) }}>
+              Restart from today
+            </Text>
+            <Num color={c.ember} size={12}>
+              {lateCount} late
+            </Num>
+          </AnimatedPressable>
+        )}
+
         {!initialLoading && latestDone && (
           <AnimatedPressable
             scaleDown={0.98}
@@ -448,6 +470,8 @@ const TodayCard = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
           </AnimatedPressable>
         )}
       </View>
+
+      <RestartSheet visible={restarting} onClose={() => setRestarting(false)} isDark={isDark} />
 
       <CelebrationOverlay
         visible={!!celebration}

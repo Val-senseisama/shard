@@ -180,6 +180,14 @@ const ProductivityScreen = () => {
     fetchPolicy: 'cache-and-network',
   });
 
+  // Only for a pull: tied to `loading`, it covered the numbers on every visit.
+  const [refreshing, setRefreshing] = useState(false);
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await refetch().catch(() => {});
+    setRefreshing(false);
+  };
+
   const prod = data?.getProductivityData;
   const weeklyData: DayData[] = prod?.weeklyData || [];
   const monthlyData: DayData[] = prod?.monthlyData || [];
@@ -214,7 +222,7 @@ const ProductivityScreen = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 100 }}
         refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={refetch} tintColor={ACCENT} colors={[ACCENT]} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ACCENT} colors={[ACCENT]} />
         }>
         {/* Hero stats */}
         <Animated.View entering={FadeInDown.duration(400)}>

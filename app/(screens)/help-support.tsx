@@ -13,10 +13,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { hud } from '~/components/hud';
 
 export default function HelpSupportPage() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const c = hud(isDark);
 
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -42,7 +44,7 @@ export default function HelpSupportPage() {
       <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => router.back()} />
       <View
         style={{
-          backgroundColor: isDark ? '#111827' : '#F9FAFB',
+          backgroundColor: c.bgElev,
           borderTopLeftRadius: 24,
           borderTopRightRadius: 24,
           maxHeight: '85%',
@@ -53,21 +55,21 @@ export default function HelpSupportPage() {
             {/* Header */}
             <View
               className="flex-row items-center justify-between border-b px-6 py-4"
-              style={{ borderBottomColor: isDark ? '#374151' : '#E5E7EB' }}>
+              style={{ borderBottomColor: c.panelBorder }}>
               <View className="flex-row items-center gap-3">
-                <Ionicons name="help-buoy-outline" size={24} color={isDark ? '#FFF' : '#000'} />
-                <Text className="text-xl font-bold" style={{ color: isDark ? '#FFF' : '#000' }}>
+                <Ionicons name="help-buoy-outline" size={24} color={c.text} />
+                <Text className="text-xl font-bold" style={{ color: c.text }}>
                   Help & Support
                 </Text>
               </View>
               <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Close">
-                <Ionicons name="close" size={24} color={isDark ? '#9CA3AF' : '#6B7280'} />
+                <Ionicons name="close" size={24} color={c.textDim} />
               </TouchableOpacity>
             </View>
 
             <ScrollView className="" showsVerticalScrollIndicator={false}>
               <View className="p-6">
-                <Text className="mb-6 text-sm" style={{ color: isDark ? '#9CA3AF' : '#6B7280' }}>
+                <Text className="mb-6 text-sm" style={{ color: c.textDim }}>
                   Have a question or found a bug? Let us know and we'll get back to you as soon as
                   possible.
                 </Text>
@@ -76,21 +78,21 @@ export default function HelpSupportPage() {
                 <View className="mb-4">
                   <Text
                     className="mb-2 text-sm font-semibold"
-                    style={{ color: isDark ? '#D1D5DB' : '#6B7280' }}>
+                    style={{ color: c.textDim }}>
                     SUBJECT
                   </Text>
                   <View
                     className="rounded-xl border px-4 py-3"
                     style={{
-                      backgroundColor: isDark ? '#374151' : '#F9FAFB',
-                      borderColor: isDark ? '#4B5563' : '#E5E7EB',
+                      backgroundColor: c.panel,
+                      borderColor: c.panelBorder,
                     }}>
                     <TextInput
                       value={subject}
                       onChangeText={setSubject}
                       placeholder="What's this about?"
-                      placeholderTextColor={isDark ? '#9CA3AF' : '#6B7280'}
-                      style={{ color: isDark ? '#FFF' : '#000' }}
+                      placeholderTextColor={c.textDim}
+                      style={{ color: c.text }}
                     />
                   </View>
                 </View>
@@ -99,24 +101,24 @@ export default function HelpSupportPage() {
                 <View className="mb-6">
                   <Text
                     className="mb-2 text-sm font-semibold"
-                    style={{ color: isDark ? '#D1D5DB' : '#6B7280' }}>
+                    style={{ color: c.textDim }}>
                     MESSAGE
                   </Text>
                   <View
                     className="rounded-xl border px-4 py-3"
                     style={{
-                      backgroundColor: isDark ? '#374151' : '#F9FAFB',
-                      borderColor: isDark ? '#4B5563' : '#E5E7EB',
+                      backgroundColor: c.panel,
+                      borderColor: c.panelBorder,
                       minHeight: 120,
                     }}>
                     <TextInput
                       value={message}
                       onChangeText={setMessage}
                       placeholder="Describe your issue or question..."
-                      placeholderTextColor={isDark ? '#9CA3AF' : '#6B7280'}
+                      placeholderTextColor={c.textDim}
                       multiline
                       textAlignVertical="top"
-                      style={{ color: isDark ? '#FFF' : '#000', height: 120 }}
+                      style={{ color: c.text, height: 120 }}
                     />
                   </View>
                 </View>
@@ -126,7 +128,7 @@ export default function HelpSupportPage() {
                   onPress={handleSubmit}
                   disabled={loading}
                   className="rounded-xl py-4"
-                  style={{ backgroundColor: loading ? '#9CA3AF' : '#667EEA' }}>
+                  style={{ backgroundColor: loading ? c.track : c.violetDeep }}>
                   <Text className="text-center text-lg font-bold text-white">
                     {loading ? 'Sending...' : 'Send Message'}
                   </Text>

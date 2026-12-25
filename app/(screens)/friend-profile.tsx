@@ -22,7 +22,6 @@ const FriendProfile = () => {
   const friendId = params.friendId as string;
   const username = params.username as string;
   const profilePic = params.profilePic as string;
-  const email = params.email as string;
   const isOnline = params.isOnline === '1';
 
   const [removeModalVisible, setRemoveModalVisible] = useState(false);
@@ -151,9 +150,6 @@ const FriendProfile = () => {
             }}>
             {username}
           </Text>
-          {email ? (
-            <Text style={{ fontSize: 12, color: subtleText, marginTop: 4 }}>{email}</Text>
-          ) : null}
           <View
             className="mt-2 flex-row items-center gap-1 rounded-full px-3 py-1"
             style={{ backgroundColor: isOnline ? 'rgba(16,185,129,0.1)' : 'rgba(156,163,175,0.1)' }}>

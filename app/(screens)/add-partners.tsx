@@ -301,7 +301,7 @@ const AddPartners = () => {
   const filteredFriends = useMemo(() => {
     const q = searchQuery.toLowerCase();
     return friends.filter(f =>
-      f.username.toLowerCase().includes(q) || f.email?.toLowerCase().includes(q)
+      f.username.toLowerCase().includes(q)
     );
   }, [friends, searchQuery]);
 

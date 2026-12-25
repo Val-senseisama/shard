@@ -150,7 +150,7 @@ const Notifications = () => {
   // opening this screen and reading things is the only other moment the badge
   // can be corrected, so sync it to server truth on mount and after every
   // read action rather than leaving it stuck at the last push's count.
-  const { refetch: refetchUnreadCount } = useQuery(GET_UNREAD_NOTIFICATION_COUNT, {
+  const { data: unreadData, refetch: refetchUnreadCount } = useQuery(GET_UNREAD_NOTIFICATION_COUNT, {
     fetchPolicy: 'network-only',
     onCompleted: (d) => {
       if (d?.getUnreadNotificationCount?.success) {
@@ -210,10 +210,14 @@ const Notifications = () => {
     return groups;
   }, [data, filter]);
 
-  const unreadCount = useMemo(() => {
-    return (data?.getNotifications?.notifications || []).filter((n: Notification) => !n.read)
-      .length;
-  }, [data]);
+  // The server's count, like the bell on Home. This list only holds the latest 50.
+  const listUnread = useMemo(
+    () => (data?.getNotifications?.notifications || []).filter((n: Notification) => !n.read).length,
+    [data]
+  );
+  const unreadCount = shardId
+    ? listUnread
+    : (unreadData?.getUnreadNotificationCount?.count ?? listUnread);
 
   const onRefresh = async () => {
     setRefreshing(true);

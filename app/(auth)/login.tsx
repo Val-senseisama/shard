@@ -118,7 +118,6 @@ const Login = () => {
       try {
         await GoogleSignin.signOut();
         const signInResponse = await GoogleSignin.signIn();
-        console.log('Google Sign-In response:', signInResponse);
         await handleGoogleSignInSuccess(signInResponse);
       } catch (signInError) {
         console.error('Sign-in error:', signInError);

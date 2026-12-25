@@ -34,7 +34,7 @@ import { track } from '@/helpers/analytics';
 // enforces against. The AI credit cap is the wall free users actually hit
 // (FREE_MONTHLY_CREDITS = 15/month), so that's the honest headline.
 const PRO_FEATURES = [
-  { icon: 'infinite-outline', label: 'Unlimited Shards & Mini-Goals' },
+  { icon: 'infinite-outline', label: 'Unlimited goals' },
   { icon: 'sparkles-outline', label: 'Unlimited AI Credits' },
   { icon: 'flash-outline', label: 'AI-Powered Scheduling' },
   { icon: 'bar-chart-outline', label: 'Advanced Analytics' },
@@ -280,7 +280,7 @@ export default function SubscribeToProPage() {
               ? 'That\u2019s the thing working. Pro keeps the AI planning, the coach and the analytics coming for the next one.'
               : isOnboarding
                 ? 'Keep unlimited AI, advanced analytics and your AI coach after the trial \u2014 lock in Pro now.'
-                : 'Supercharge your productivity with unlimited access to all features.'}
+                : 'Run as many goals as you like, with no monthly limit on AI plans.'}
           </Text>
         </Animated.View>
 

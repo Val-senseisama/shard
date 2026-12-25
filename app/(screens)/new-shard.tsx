@@ -554,9 +554,6 @@ const FriendSelection = ({
                     <Text className="font-bold text-text-primary dark:text-text-dark">
                       {friend.username}
                     </Text>
-                    <Text className="dark:text-text-dark-secondary text-xs text-text-secondary">
-                      {friend.email}
-                    </Text>
                   </View>
                   {/* Stands in for a checkbox — the row's state has to be
                       readable at a glance, not inferred from a chip's fill. */}
@@ -1139,7 +1136,7 @@ const NewShard = () => {
         : outOfCredits
           ? 'Unlock AI · Go Pro'
           : mode === 'ai'
-            ? 'Forge Quest'
+            ? 'Make my plan'
             : mode === 'course'
               ? 'Continue to Source'
               : 'Continue';

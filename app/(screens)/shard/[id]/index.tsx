@@ -79,7 +79,7 @@ const S = StyleSheet.create({
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
-  heroSubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.8)', marginTop: 4, textAlign: 'center' },
+  heroTitleArea: { flex: 1, justifyContent: 'center', marginTop: 44, marginBottom: 40 },
   safeHeader: { position: 'absolute', top: 0, left: 0, right: 0 },
   headerRow: {
     flexDirection: 'row',
@@ -861,7 +861,8 @@ const ShardDetail = () => {
     const now = Date.now();
     let lastOverdue = -1;
     flatTasks.forEach((t, i) => {
-      if (!t.completed && t.dueDate && new Date(t.dueDate).getTime() < now) lastOverdue = i;
+      // Epoch millis as a string, which `new Date` alone reads as invalid.
+      if (!t.completed && t.dueDate && Number(t.dueDate) < now) lastOverdue = i;
     });
     if (lastOverdue < 0) return null;
 
@@ -1085,8 +1086,12 @@ const ShardDetail = () => {
             resizeMode="cover"
           />
           <LinearGradient colors={GRADIENT_COLORS} style={S.gradientOverlay}>
-            <Text style={S.heroTitle}>{shard.title}</Text>
-            <Text style={S.heroSubtitle}>Gamified Goal Tracking</Text>
+            {/* Kept clear of the buttons above and the avatars below. */}
+            <SafeAreaView edges={['top']} style={S.heroTitleArea}>
+              <Text style={S.heroTitle} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.7}>
+                {shard.title}
+              </Text>
+            </SafeAreaView>
           </LinearGradient>
           <SafeAreaView edges={['top']} style={S.safeHeader}>
             <View style={S.headerRow}>

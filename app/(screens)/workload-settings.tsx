@@ -37,9 +37,9 @@ const DAY_TO_INDEX: Record<string, number> = {
 const INDEX_TO_DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const WORKLOADS = [
-  { id: 'Light',      icon: 'leaf-outline',    description: 'Relaxed pace, fewer tasks per day.' },
-  { id: 'Medium',     icon: 'bicycle-outline', description: 'Balanced workload for steady progress.' },
-  { id: 'Aggressive', icon: 'flame-outline',   description: 'High intensity, maximum tasks per day.' },
+  { id: 'light', label: 'Light',      icon: 'leaf-outline',    description: 'Relaxed pace, fewer tasks per day.' },
+  { id: 'medium', label: 'Medium',     icon: 'bicycle-outline', description: 'Balanced workload for steady progress.' },
+  { id: 'aggressive', label: 'Aggressive', icon: 'flame-outline',   description: 'High intensity, maximum tasks per day.' },
 ] as const;
 
 const WorkloadSettings = () => {
@@ -48,14 +48,15 @@ const WorkloadSettings = () => {
   const theme = t(isDark);
   const { addAlert } = useAppStore();
 
-  const [workload, setWorkload] = useState('Medium');
+  const [workload, setWorkload] = useState('medium');
   const [workingDays, setWorkingDays] = useState<string[]>([]);
 
   const { loading: loadingUser } = useQuery(CURRENT_USER, {
     fetchPolicy: 'network-only',
     onCompleted: (data) => {
       if (data?.currentUser?.user?.preferences) {
-        setWorkload(data.currentUser.user.preferences.workloadLevel || 'Medium');
+        // Lower case on the server; this screen used to save it capitalised.
+        setWorkload((data.currentUser.user.preferences.workloadLevel || 'medium').toLowerCase());
         const stored: number[] = data.currentUser.user.preferences.workingDays || [];
         // Accounts saved before the Sunday fix hold a 7. Fold it back to 0 on
         // read so their Sunday selection survives, and so the next save
@@ -172,7 +173,7 @@ const WorkloadSettings = () => {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 15, fontFamily: FONT.semibold, color: selected ? ACCENT : theme.text }}>
-                      {option.id}
+                      {option.label}
                     </Text>
                     <Text style={{ fontSize: 12, color: theme.textSecondary, marginTop: 2 }}>
                       {option.description}

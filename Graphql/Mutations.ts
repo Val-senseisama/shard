@@ -900,6 +900,20 @@ export const RESOLVE_OVERDUE_TASK = gql`
   }
 `;
 
+/** Spread every late task over the days ahead. `dryRun` returns the plan only. */
+export const RESTART_FROM_TODAY = gql`
+  mutation RestartFromToday($todayStart: String!, $weekday: Int!, $dryRun: Boolean) {
+    restartFromToday(todayStart: $todayStart, weekday: $weekday, dryRun: $dryRun) {
+      success
+      message
+      lateMoved
+      pushedBack
+      lastDate
+      pastDeadline
+    }
+  }
+`;
+
 /**
  * Move a whole mini-goal, carrying its open tasks with it.
  *

@@ -371,7 +371,7 @@ const Home = () => {
                   letterSpacing: -0.5,
                   marginBottom: 10,
                 }}>
-                Forge your first Shard
+                Finish the course you started
               </Text>
               <Text
                 style={{
@@ -382,7 +382,7 @@ const Home = () => {
                   lineHeight: 22,
                   marginBottom: 30,
                 }}>
-                Name a goal and the AI breaks it into quests, tasks and XP. Big dreams, one shard at a time.
+                Paste a YouTube playlist or a course outline and get sessions with real dates. Any other goal works too.
               </Text>
               <AnimatedPressable onPress={() => router.push('/new-shard')} scaleDown={0.95}>
                 <LinearGradient
@@ -399,7 +399,7 @@ const Home = () => {
                   }}>
                   <AntDesign name="plus" size={17} color="#fff" />
                   <Text style={{ fontSize: 15, fontFamily: FONT.bold, color: '#fff' }}>
-                    Forge first shard
+                    Make a plan
                   </Text>
                 </LinearGradient>
               </AnimatedPressable>

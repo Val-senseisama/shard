@@ -197,7 +197,6 @@ const Register = () => {
       try {
         await GoogleSignin.signOut();
         const signInResponse = await GoogleSignin.signIn();
-        console.log('Google Sign-In response:', signInResponse);
         const tokens = await GoogleSignin.getTokens();
         if (!tokens?.idToken) throw new Error('No ID token received from Google');
         console.log('Google Sign-In: ID token received, authenticating with backend...');

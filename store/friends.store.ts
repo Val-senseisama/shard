@@ -4,7 +4,6 @@ export interface Friend {
     id: string;
     username: string;
     profilePic: string;
-    email: string;
     isOnline?: boolean;
     lastActive?: string;
 }
@@ -31,9 +30,7 @@ export const useFriendsStore = create<FriendsStore>((set, get) => ({
 
         const lowerQuery = searchQuery.toLowerCase();
         return friends.filter(
-            (friend) =>
-                friend.username.toLowerCase().includes(lowerQuery) ||
-                friend.email?.toLowerCase().includes(lowerQuery)
+            (friend) => friend.username.toLowerCase().includes(lowerQuery)
         );
     },
 }));

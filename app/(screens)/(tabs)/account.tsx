@@ -48,7 +48,11 @@ const RadarChart = ({ stats, isDark }: { stats: number[]; isDark: boolean }) => 
   const dataPolygon = dataPoints.map((p) => `${p.x},${p.y}`).join(' ');
 
   return (
-    <Svg width={RADAR_SIZE} height={RADAR_SIZE}>
+    <Svg
+      width={RADAR_SIZE}
+      height={RADAR_SIZE}
+      // Room around the chart, or the labels are cut off at the edges.
+      viewBox={`-14 -14 ${RADAR_SIZE + 28} ${RADAR_SIZE + 28}`}>
       {/* Grid rings */}
       {gridLevels.map((level) => {
         const pts = Array.from({ length: 5 }, (_, i) => getPoint(i, level * 10, 10));

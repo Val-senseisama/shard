@@ -93,9 +93,10 @@ const NotificationBell = ({ color }: { color: string }) => {
               position: 'absolute',
               top: -5,
               right: -7,
-              minWidth: 16,
+              // Fixed: an absolute view is measured against the 20px bell, which
+              // wrapped "9+" and hid the plus.
+              width: count > MAX_SHOWN ? 24 : 16,
               height: 16,
-              paddingHorizontal: 4,
               borderRadius: RADIUS.pill,
               backgroundColor: c.danger,
               alignItems: 'center',
@@ -106,6 +107,7 @@ const NotificationBell = ({ color }: { color: string }) => {
               borderColor: c.bg,
             }}>
             <Text
+              numberOfLines={1}
               style={{
                 // Numerals — mono, per the rule in components/hud. Not the Num
                 // primitive: this needs a fixed white on the danger fill and a

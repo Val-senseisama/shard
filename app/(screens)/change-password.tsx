@@ -18,10 +18,12 @@ import { useMutation } from '@apollo/client';
 import { CHANGE_PASSWORD } from '~/Graphql/Mutations';
 import Toast from 'react-native-toast-message';
 import AnimatedPressable from '~/components/AnimatedPressable';
+import { hud } from '~/components/hud';
 
 export default function ChangePasswordPage() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const c = hud(isDark);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -79,7 +81,7 @@ export default function ChangePasswordPage() {
       <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={() => router.back()} />
       <View
         style={{
-          backgroundColor: isDark ? '#111827' : '#F9FAFB',
+          backgroundColor: c.bgElev,
           borderTopLeftRadius: 24,
           borderTopRightRadius: 24,
           maxHeight: '85%',
@@ -90,15 +92,15 @@ export default function ChangePasswordPage() {
             {/* Header */}
             <View
               className="flex-row items-center justify-between border-b px-6 py-4"
-              style={{ borderBottomColor: isDark ? '#374151' : '#E5E7EB' }}>
+              style={{ borderBottomColor: c.panelBorder }}>
               <View className="flex-row items-center gap-3">
-                <Ionicons name="lock-closed-outline" size={24} color={isDark ? '#FFF' : '#000'} />
-                <Text className="text-xl font-bold" style={{ color: isDark ? '#FFF' : '#000' }}>
+                <Ionicons name="lock-closed-outline" size={24} color={c.text} />
+                <Text className="text-xl font-bold" style={{ color: c.text }}>
                   Change Password
                 </Text>
               </View>
               <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Close">
-                <Ionicons name="close" size={24} color={isDark ? '#9CA3AF' : '#6B7280'} />
+                <Ionicons name="close" size={24} color={c.textDim} />
               </TouchableOpacity>
             </View>
 
@@ -109,23 +111,23 @@ export default function ChangePasswordPage() {
                 <View className="mb-4">
                   <Text
                     className="mb-2 text-sm font-semibold"
-                    style={{ color: isDark ? '#D1D5DB' : '#6B7280' }}>
+                    style={{ color: c.textDim }}>
                     CURRENT PASSWORD
                   </Text>
                   <View
                     className="flex-row items-center rounded-xl border px-4 py-3"
                     style={{
-                      backgroundColor: isDark ? '#374151' : '#F9FAFB',
-                      borderColor: isDark ? '#4B5563' : '#E5E7EB',
+                      backgroundColor: c.panel,
+                      borderColor: c.panelBorder,
                     }}>
                     <TextInput
                       value={currentPassword}
                       onChangeText={setCurrentPassword}
                       secureTextEntry={!showCurrent}
                       placeholder="Enter current password"
-                      placeholderTextColor={isDark ? '#9CA3AF' : '#6B7280'}
+                      placeholderTextColor={c.textDim}
                       className="flex-1"
-                      style={{ color: isDark ? '#FFF' : '#000' }}
+                      style={{ color: c.text }}
                     />
                     <TouchableOpacity
                       onPress={() => setShowCurrent(!showCurrent)}
@@ -134,7 +136,7 @@ export default function ChangePasswordPage() {
                       <Ionicons
                         name={showCurrent ? 'eye-off-outline' : 'eye-outline'}
                         size={20}
-                        color={isDark ? '#9CA3AF' : '#6B7280'}
+                        color={c.textDim}
                       />
                     </TouchableOpacity>
                   </View>
@@ -144,23 +146,23 @@ export default function ChangePasswordPage() {
                 <View className="mb-4">
                   <Text
                     className="mb-2 text-sm font-semibold"
-                    style={{ color: isDark ? '#D1D5DB' : '#6B7280' }}>
+                    style={{ color: c.textDim }}>
                     NEW PASSWORD
                   </Text>
                   <View
                     className="flex-row items-center rounded-xl border px-4 py-3"
                     style={{
-                      backgroundColor: isDark ? '#374151' : '#F9FAFB',
-                      borderColor: isDark ? '#4B5563' : '#E5E7EB',
+                      backgroundColor: c.panel,
+                      borderColor: c.panelBorder,
                     }}>
                     <TextInput
                       value={newPassword}
                       onChangeText={setNewPassword}
                       secureTextEntry={!showNew}
                       placeholder="Enter new password"
-                      placeholderTextColor={isDark ? '#9CA3AF' : '#6B7280'}
+                      placeholderTextColor={c.textDim}
                       className="flex-1"
-                      style={{ color: isDark ? '#FFF' : '#000' }}
+                      style={{ color: c.text }}
                     />
                     <TouchableOpacity
                       onPress={() => setShowNew(!showNew)}
@@ -169,11 +171,11 @@ export default function ChangePasswordPage() {
                       <Ionicons
                         name={showNew ? 'eye-off-outline' : 'eye-outline'}
                         size={20}
-                        color={isDark ? '#9CA3AF' : '#6B7280'}
+                        color={c.textDim}
                       />
                     </TouchableOpacity>
                   </View>
-                  <Text className="mt-1 text-xs" style={{ color: isDark ? '#9CA3AF' : '#6B7280' }}>
+                  <Text className="mt-1 text-xs" style={{ color: c.textDim }}>
                     Minimum 8 characters
                   </Text>
                 </View>
@@ -182,23 +184,23 @@ export default function ChangePasswordPage() {
                 <View className="mb-6">
                   <Text
                     className="mb-2 text-sm font-semibold"
-                    style={{ color: isDark ? '#D1D5DB' : '#6B7280' }}>
+                    style={{ color: c.textDim }}>
                     CONFIRM NEW PASSWORD
                   </Text>
                   <View
                     className="flex-row items-center rounded-xl border px-4 py-3"
                     style={{
-                      backgroundColor: isDark ? '#374151' : '#F9FAFB',
-                      borderColor: isDark ? '#4B5563' : '#E5E7EB',
+                      backgroundColor: c.panel,
+                      borderColor: c.panelBorder,
                     }}>
                     <TextInput
                       value={confirmPassword}
                       onChangeText={setConfirmPassword}
                       secureTextEntry={!showConfirm}
                       placeholder="Confirm new password"
-                      placeholderTextColor={isDark ? '#9CA3AF' : '#6B7280'}
+                      placeholderTextColor={c.textDim}
                       className="flex-1"
-                      style={{ color: isDark ? '#FFF' : '#000' }}
+                      style={{ color: c.text }}
                     />
                     <TouchableOpacity
                       onPress={() => setShowConfirm(!showConfirm)}
@@ -207,7 +209,7 @@ export default function ChangePasswordPage() {
                       <Ionicons
                         name={showConfirm ? 'eye-off-outline' : 'eye-outline'}
                         size={20}
-                        color={isDark ? '#9CA3AF' : '#6B7280'}
+                        color={c.textDim}
                       />
                     </TouchableOpacity>
                   </View>
@@ -222,7 +224,7 @@ export default function ChangePasswordPage() {
 
                 {/* Submit Button */}
                 <AnimatedPressable onPress={handleSubmit} disabled={loading} scaleDown={0.96}>
-                  <View className="rounded-xl py-4" style={{ backgroundColor: loading ? '#9CA3AF' : '#7c3aed', alignItems: 'center', justifyContent: 'center', height: 52 }}>
+                  <View className="rounded-xl py-4" style={{ backgroundColor: loading ? c.track : c.violetDeep, alignItems: 'center', justifyContent: 'center', height: 52 }}>
                     {loading ? (
                       <ActivityIndicator color="#fff" />
                     ) : (
