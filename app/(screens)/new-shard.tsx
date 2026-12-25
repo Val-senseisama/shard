@@ -35,7 +35,10 @@ import ShapeWorkspace from '~/components/new-shard/ShapeWorkspace';
 import GeneratingView from '~/components/new-shard/GeneratingView';
 import RefineBar from '~/components/new-shard/RefineBar';
 
-import CourseSourceStep, { type CourseSourceData } from '~/components/course/CourseSourceStep';
+import CourseSourceStep, {
+  type CourseSourceData,
+  type CourseSourceDraft,
+} from '~/components/course/CourseSourceStep';
 import CurriculumReviewStep, { type CurriculumData } from '~/components/course/CurriculumReviewStep';
 import CoursePaceStep, { type RhythmData } from '~/components/course/CoursePaceStep';
 
@@ -727,6 +730,7 @@ const NewShard = () => {
   const [showCourseDatePicker, setShowCourseDatePicker] = useState(false);
   const [courseImageUri, setCourseImageUri] = useState<string | null>(null);
   const [courseImageUrl, setCourseImageUrl] = useState<string | null>(null);
+  const [courseSource, setCourseSource] = useState<CourseSourceDraft>({ tab: 'link', url: '', pastedText: '' });
   const [courseDraftId, setCourseDraftId] = useState<string | null>(null);
   const [courseCurriculum, setCourseCurriculum] = useState<CurriculumData | null>(null);
   const [courseNotice, setCourseNotice] = useState<string | undefined>(undefined);
@@ -1641,6 +1645,8 @@ const NewShard = () => {
             {step === 'source' && (
               <CourseSourceStep
                 goal={courseGoal}
+                draft={courseSource}
+                onDraftChange={setCourseSource}
                 onImport={handleCourseImport}
                 loading={importCurriculumLoading}
                 notice={courseNotice}

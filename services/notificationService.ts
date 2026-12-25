@@ -105,7 +105,6 @@ class NotificationService {
       });
       
       this.pushToken = tokenData.data;
-      console.log('📱 FCM Push token:', this.pushToken);
 
       // Configure notification channels for Android
       if (Platform.OS === 'android') {

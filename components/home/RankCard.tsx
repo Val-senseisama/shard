@@ -5,11 +5,10 @@ import { useQuery } from '@apollo/client';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { GET_LEADERBOARD } from '~/Graphql/Queries';
+import { RankMark } from '~/components/hud/Badge';
 import { avatarUri } from '~/helpers/avatarUri';
 import AnimatedPressable from '~/components/AnimatedPressable';
 import { hud, FONT, HudLabel, Num, HudSkeleton, RADIUS } from '~/components/hud';
-
-const MEDALS = ['🥇', '🥈', '🥉'];
 
 interface Entry {
   id: string;
@@ -108,7 +107,7 @@ const RankCard = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
           padding: 16,
           marginTop: 12,
         }}>
-        <Text style={{ fontSize: 20, marginRight: 12 }}>🏆</Text>
+        <Ionicons name="trophy" size={20} color={c.violet} style={{ marginRight: 12 }} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 14, fontFamily: FONT.semibold, color: c.text }}>Leaderboard</Text>
           <Text style={{ fontSize: 13, fontFamily: FONT.regular, color: c.violet, marginTop: 2 }}>
@@ -145,7 +144,9 @@ const RankCard = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
       <View style={{ marginTop: 12, gap: 8 }}>
         {top3.map((e, i) => (
           <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={{ fontSize: 14, width: 22 }}>{MEDALS[i]}</Text>
+            <View style={{ width: 28 }}>
+              <RankMark rank={(i + 1) as 1 | 2 | 3} size={20} />
+            </View>
             <Image
               source={{ uri: avatarUri(e.profilePic ?? undefined, e.username) }}
               style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: c.violet, marginRight: 9 }}
@@ -169,7 +170,7 @@ const RankCard = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
         {/* Your own row, when you're not already in the top 3 */}
         {me && me.rank > 3 && (
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: 4 }}>
-            <Num color={c.violet} size={12} style={{ width: 22 }}>
+            <Num color={c.violet} size={12} style={{ width: 28 }}>
               #{me.rank}
             </Num>
             <Image

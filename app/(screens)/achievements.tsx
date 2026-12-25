@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, Dimensions } from 'react-native';
 import { brand, hud, FONT, TYPE, RADIUS } from '~/components/hud';
+import { AchievementBadge } from '~/components/hud/Badge';
 import { useColorScheme } from '~/hooks/useColorScheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -34,20 +35,12 @@ interface AchievementRow {
   id: string;
   name: string;
   description: string;
-  icon?: string;
   category: string;
   rarity: string;
   earned: boolean;
   progress: number;
   target: number;
 }
-
-const RARITY_COLORS: Record<string, string> = {
-  common: '#94a3b8',
-  rare: '#3b82f6',
-  epic: '#a855f7',
-  legendary: '#eab308',
-};
 
 const CATEGORY_LABELS: Record<string, string> = {
   xp: 'Experience',
@@ -57,12 +50,6 @@ const CATEGORY_LABELS: Record<string, string> = {
   quest: 'Tasks',
   special: 'Special',
 };
-
-const RarityBadge = ({ rarity }: { rarity: string }) => (
-  <View style={[styles.rarityBadge, { backgroundColor: RARITY_COLORS[rarity] || RARITY_COLORS.common }]}>
-    <Text style={styles.rarityText}>{rarity.charAt(0).toUpperCase() + rarity.slice(1)}</Text>
-  </View>
-);
 
 /**
  * A locked achievement, told properly.
@@ -88,9 +75,12 @@ const LockedRow = ({
     <Animated.View
       entering={FadeInDown.duration(240).delay(delay)}
       style={[styles.row, { backgroundColor: palette.panel, borderColor: palette.panelBorder }]}>
-      <View style={[styles.rowIcon, { backgroundColor: palette.track }]}>
-        <Text style={styles.rowIconText}>{item.icon || '🏆'}</Text>
-      </View>
+      <AchievementBadge
+        id={item.id}
+        earned={false}
+        size={46}
+        isDark={palette.bg === hud(true).bg}
+      />
 
       <View style={styles.rowBody}>
         <Text style={[TYPE.title(14), { color: palette.text }]} numberOfLines={1}>
@@ -133,13 +123,13 @@ const EarnedCard = ({
   <Animated.View
     entering={FadeInDown.duration(240)}
     style={[styles.card, { backgroundColor: palette.panel, borderColor: palette.panelBorder }]}>
-    <View style={[styles.iconContainer, { backgroundColor: 'rgba(139,92,246,0.12)' }]}>
-      <Text style={styles.iconText}>{item.icon || '🏆'}</Text>
-    </View>
+    <AchievementBadge id={item.id} rarity={item.rarity} size={60} />
     <Text style={[styles.name, { color: palette.text }]} numberOfLines={1}>
       {item.name}
     </Text>
-    <RarityBadge rarity={item.rarity} />
+    <Text style={[TYPE.body(11), { color: palette.textDim }]}>
+      {item.rarity.charAt(0).toUpperCase() + item.rarity.slice(1)}
+    </Text>
   </Animated.View>
 );
 
@@ -339,18 +329,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: 8,
   },
-  rowIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowIconText: {
-    fontSize: 22,
-    // Locked, but still legible — a fully dimmed emoji reads as broken.
-    opacity: 0.75,
-  },
   rowBody: {
     flex: 1,
     gap: 2,
@@ -385,32 +363,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
   },
-  iconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  iconText: {
-    fontSize: 24,
-  },
   name: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: FONT.bold,
     textAlign: 'center',
-    marginBottom: 4,
-  },
-  rarityBadge: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: RADIUS.pill,
-  },
-  rarityText: {
-    color: '#fff',
-    fontSize: 9,
-    fontFamily: FONT.bold,
+    marginTop: 8,
+    marginBottom: 2,
   },
 
   showAll: {

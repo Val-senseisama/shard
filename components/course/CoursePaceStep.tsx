@@ -5,7 +5,7 @@ import { hud, FONT, HudLabel, RADIUS, Num } from '~/components/hud';
 import AnimatedPressable from '~/components/AnimatedPressable';
 import { useMutation } from '@apollo/client';
 import { PACE_CURRICULUM } from '~/Graphql/Mutations';
-import type { CurriculumData } from './CurriculumReviewStep';
+import { UNKNOWN_LESSON_MINUTES, type CurriculumData } from './CurriculumReviewStep';
 
 const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const SESSION_OPTIONS = [15, 30, 45, 60, 90];
@@ -36,6 +36,9 @@ export default function CoursePaceStep({
   isDark: boolean;
 }) {
   const c = hud(isDark);
+  const unknownLengths = curriculum.sections
+    .flatMap((s) => s.items)
+    .filter((i) => !i.optional && !i.durationSeconds).length;
 
   const [pacePreview, setPacePreview] = useState<{
     sessionCount: number;
@@ -205,7 +208,7 @@ export default function CoursePaceStep({
             <View>
               <Text style={{ fontSize: 11, color: c.textFaint }}>Sessions</Text>
               <Text style={{ fontSize: 16, fontFamily: FONT.bold, color: c.text }}>
-                <Num>{pacePreview.sessionCount}</Num>
+                <Num size={16}>{pacePreview.sessionCount}</Num>
               </Text>
             </View>
 
@@ -218,6 +221,13 @@ export default function CoursePaceStep({
               </View>
             ) : null}
           </View>
+
+          {unknownLengths > 0 ? (
+            <Text style={{ fontSize: 12, color: c.textDim, lineHeight: 17, marginTop: 10 }}>
+              {unknownLengths === 1 ? '1 lesson has' : `${unknownLengths} lessons have`} no length listed, so we
+              counted {UNKNOWN_LESSON_MINUTES} minutes{unknownLengths === 1 ? '' : ' each'}.
+            </Text>
+          ) : null}
 
           {pacePreview.warning ? (
             <View

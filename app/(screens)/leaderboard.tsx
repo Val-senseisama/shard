@@ -7,6 +7,7 @@ import {
   FlatList,
   ActivityIndicator,
 } from 'react-native';
+import { RankMark } from '~/components/hud/Badge';
 import { useColorScheme } from '~/hooks/useColorScheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,8 +26,6 @@ type Entry = {
   rank: number;
   isMe: boolean;
 };
-
-const medal = (rank: number) => (rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : null);
 
 export default function LeaderboardScreen() {
   const isDark = useColorScheme() === 'dark';
@@ -59,8 +58,8 @@ export default function LeaderboardScreen() {
         borderColor: item.isMe ? c.violet : c.panelBorder,
       }}>
       <View style={{ width: 30, alignItems: 'center' }}>
-        {medal(item.rank) ? (
-          <Text style={{ fontSize: 20 }}>{medal(item.rank)}</Text>
+        {item.rank <= 3 ? (
+          <RankMark rank={item.rank as 1 | 2 | 3} size={28} />
         ) : (
           <Num color={c.textFaint} size={14}>
             {item.rank}
@@ -152,7 +151,7 @@ export default function LeaderboardScreen() {
         <ActivityIndicator color={c.violet} style={{ marginTop: 40 }} />
       ) : entries.length === 0 ? (
         <View style={{ alignItems: 'center', marginTop: 60, paddingHorizontal: 32 }}>
-          <Text style={{ fontSize: 40 }}>🏆</Text>
+          <Ionicons name="trophy-outline" size={40} color={c.textFaint} />
           <Text
             style={{
               color: c.textDim,

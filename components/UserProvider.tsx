@@ -178,11 +178,11 @@ const UserProvider = () => {
     // clear the list, so the names were gone for good — on the one moment the
     // app is supposed to feel rewarding.
     (async () => {
-      let byId: Record<string, { name: string; icon?: string; description?: string }> = {};
+      let byId: Record<string, { name: string; description?: string }> = {};
       try {
         const { data } = await fetchAchievements();
         for (const a of data?.getAchievements?.achievements ?? []) {
-          byId[a.id] = { name: a.name, icon: a.icon, description: a.description };
+          byId[a.id] = { name: a.name, description: a.description };
         }
       } catch (err) {
         console.warn('Could not resolve achievement names:', err);
@@ -198,7 +198,7 @@ const UserProvider = () => {
         const meta = byId[pending[0]];
         Toast.show({
           type: 'success',
-          text1: meta?.icon ? `${meta.icon}  Achievement unlocked!` : 'Achievement unlocked!',
+          text1: 'Achievement unlocked',
           // Fall back to the ID only if the lookup genuinely failed.
           text2: meta
             ? `${meta.name} — ${meta.description ?? ''}`.trim().replace(/—\s*$/, '')
@@ -210,14 +210,9 @@ const UserProvider = () => {
         });
       } else {
         const names = pending.map((id) => byId[id]?.name).filter(Boolean);
-        const icons = pending
-          .map((id) => byId[id]?.icon)
-          .filter(Boolean)
-          .slice(0, 3)
-          .join('');
         Toast.show({
           type: 'success',
-          text1: `${icons || '🏆'}  ${pending.length} achievements unlocked!`,
+          text1: `${pending.length} achievements unlocked`,
           text2: names.length > 0 ? `${names.join(', ')} — tap to see them` : 'Tap to see them',
           onPress: () => {
             Toast.hide();

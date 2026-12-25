@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, TextInput, ActivityIndicator } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
@@ -10,23 +10,35 @@ export interface CourseSourceData {
   pastedText?: string;
 }
 
+/** What's typed on this step. Held by the screen, so Back doesn't clear it. */
+export interface CourseSourceDraft {
+  tab: 'link' | 'paste';
+  url: string;
+  pastedText: string;
+}
+
 export default function CourseSourceStep({
   goal,
+  draft,
+  onDraftChange,
   onImport,
   loading,
   notice,
   isDark,
 }: {
   goal: string;
+  draft: CourseSourceDraft;
+  onDraftChange: React.Dispatch<React.SetStateAction<CourseSourceDraft>>;
   onImport: (data: CourseSourceData) => void;
   loading: boolean;
   notice?: string;
   isDark: boolean;
 }) {
   const c = hud(isDark);
-  const [tab, setTab] = useState<'link' | 'paste'>('link');
-  const [url, setUrl] = useState('');
-  const [pastedText, setPastedText] = useState('');
+  const { tab, url, pastedText } = draft;
+  const setTab = (tab: CourseSourceDraft['tab']) => onDraftChange((d) => ({ ...d, tab }));
+  const setUrl = (url: string) => onDraftChange((d) => ({ ...d, url }));
+  const setPastedText = (pastedText: string) => onDraftChange((d) => ({ ...d, pastedText }));
 
   const handlePasteClipboard = async (target: 'url' | 'text') => {
     try {

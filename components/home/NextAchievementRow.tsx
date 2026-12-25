@@ -4,6 +4,7 @@ import { useQuery } from '@apollo/client';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { GET_ACHIEVEMENTS } from '~/Graphql/Queries';
+import { AchievementBadge } from '~/components/hud/Badge';
 import { useColorScheme } from '~/hooks/useColorScheme';
 import { hud, brand, TYPE, Num, RADIUS } from '~/components/hud';
 import AnimatedPressable from '~/components/AnimatedPressable';
@@ -11,7 +12,6 @@ import AnimatedPressable from '~/components/AnimatedPressable';
 interface AchievementRow {
   id: string;
   name: string;
-  icon?: string;
   earned: boolean;
   progress: number;
   target: number;
@@ -76,7 +76,7 @@ const NextAchievementRow = ({ isDark: isDarkProp }: { isDark?: boolean }) => {
         borderWidth: 1,
         borderColor: c.panelBorder,
       }}>
-      <Text style={{ fontSize: 18 }}>{next.icon || '🏆'}</Text>
+      <AchievementBadge id={next.id} earned={false} size={30} isDark={isDark} />
 
       <View style={{ flex: 1, gap: 5 }}>
         <Text style={[TYPE.label(13), { color: c.text }]} numberOfLines={1}>

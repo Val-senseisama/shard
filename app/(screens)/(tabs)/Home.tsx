@@ -9,6 +9,7 @@ import {
   RefreshControl,
   StyleSheet,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useColorScheme } from '~/hooks/useColorScheme';
 import AnimatedPressable from '@/components/AnimatedPressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -306,7 +307,7 @@ const Home = () => {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
             {(user?.currentStreak ?? 0) > 0 && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Text style={{ fontSize: 13 }}>🔥</Text>
+                <Ionicons name="flame" size={14} color={c.ember} />
                 <Mono color={c.ember} size={12}>{user?.currentStreak}</Mono>
               </View>
             )}

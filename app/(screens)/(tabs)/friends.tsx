@@ -1122,7 +1122,7 @@ const Friends = () => {
             paddingHorizontal: 14,
             paddingVertical: 12,
           }}>
-          <Text style={{ fontSize: 18, marginRight: 10 }}>🏆</Text>
+          <Ionicons name="trophy" size={18} color={c.violet} style={{ marginRight: 10 }} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 14, fontFamily: FONT.semibold, color: c.text }}>Leaderboard</Text>
             <Text style={{ fontSize: 12, fontFamily: FONT.regular, color: c.textDim, marginTop: 1 }}>

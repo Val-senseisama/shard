@@ -4,6 +4,9 @@ import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { hud, FONT, HudLabel, RADIUS, Num } from '~/components/hud';
 import AnimatedPressable from '~/components/AnimatedPressable';
 
+/** What the server's planner counts a lesson with no known length as (Pacer.ts). */
+export const UNKNOWN_LESSON_MINUTES = 15;
+
 export interface CurriculumItemData {
   kind: string;
   title: string;
@@ -72,7 +75,7 @@ export default function CurriculumReviewStep({
 
   const allItems = curriculum.sections.flatMap((s) => s.items);
   const activeItems = allItems.filter((i) => !i.optional);
-  const totalSeconds = activeItems.reduce((acc, i) => acc + (i.durationSeconds ?? 0), 0);
+  const totalSeconds = activeItems.reduce((acc, i) => acc + (i.durationSeconds || UNKNOWN_LESSON_MINUTES * 60), 0);
   const totalHours = Math.round((totalSeconds / 3600) * 10) / 10;
 
   const fidelityLabel =

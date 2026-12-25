@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import AppSplashScreen from '~/components/AppSplashScreen';
 import { useFonts } from 'expo-font';
-import { router, SplashScreen, Stack } from 'expo-router';
+import { router, SplashScreen, Stack, useNavigationContainerRef } from 'expo-router';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -105,7 +105,7 @@ const apolloClient = new ApolloClient({
 import { isLoggedIn } from '@/helpers/isLoggedIn';
 import { onAppForeground } from '@/helpers/widget';
 import Toast from 'react-native-toast-message';
-import { AppState, Text, View } from 'react-native';
+import { AppState, Linking, Text, View } from 'react-native';
 import { FONT, RADIUS } from '~/components/hud';
 import CrystalShape from '@/components/ToastCrystal';
 import UndoToast from '@/components/UndoToast';
@@ -144,6 +144,25 @@ if (!__DEV__) {
   });
 }
 
+// Handle notification tap navigation.
+// `screen` is checked FIRST: the server sends both a deep link and a
+// shardId on many notifications, and the deep link is the specific
+// intent — a streak nudge should open the schedule, not the shard it
+// happens to reference.
+const routeFromData = (data: Record<string, any> | null | undefined) => {
+  if (!data) return;
+  if (data.screen) {
+    router.push(data.screen as any);
+  } else if (data.chatId) {
+    router.push({
+      pathname: '/(screens)/shard/[id]/chat',
+      params: { id: data.chatId as string },
+    });
+  } else if (data.shardId) {
+    router.push(`/(screens)/shard/${data.shardId as string}`);
+  }
+};
+
 export default function RootLayout() {
   const [isReady, setIsReady] = useState(false);
   const [isUserLoggedIn, setIsUserLoggedIn] = useState<boolean>(false);
@@ -156,6 +175,7 @@ export default function RootLayout() {
   const setOnline = useAppStore((state) => state.setOnline);
   const setShards = useShardStore((state) => state.setShards);
   const setSchedule = useScheduleStore((state) => state.setSchedule);
+  const navigationRef = useNavigationContainerRef();
   const wasOfflineRef = useRef(false);
   const insets = useSafeAreaInsets();
 
@@ -228,8 +248,6 @@ export default function RootLayout() {
 
   // Initialize push notifications
   useEffect(() => {
-    let mounted = true;
-
     const initNotifications = async () => {
       try {
         // Initialize notification service
@@ -246,49 +264,20 @@ export default function RootLayout() {
       }
     };
 
-    // Handle notification tap navigation.
-    // `screen` is checked FIRST: the server sends both a deep link and a
-    // shardId on many notifications, and the deep link is the specific
-    // intent — a streak nudge should open the schedule, not the shard it
-    // happens to reference.
-    const routeFromData = (data: Record<string, any> | null | undefined) => {
-      if (!data) return;
-      if (data.screen) {
-        router.push(data.screen as any);
-      } else if (data.chatId) {
-        router.push({
-          pathname: '/(screens)/shard/[id]/chat',
-          params: { id: data.chatId as string },
-        });
-      } else if (data.shardId) {
-        router.push(`/(screens)/shard/${data.shardId as string}`);
-      }
-    };
-
     const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
-      routeFromData(response.notification.request.content.data);
+      // Too early means this tap launched the app; the effect below replays it.
+      if (navigationRef.isReady()) routeFromData(response.notification.request.content.data);
     });
 
     if (isUserLoggedIn) {
       initNotifications();
-      // A tap that cold-started the app is delivered before this effect ever
-      // runs, so the listener above never sees it. Replay it once, after auth
-      // has resolved — otherwise the push lands the user on the default screen
-      // and the whole point of the notification is lost.
-      notificationService
-        .getLaunchNotificationData()
-        .then((data) => {
-          if (mounted) routeFromData(data);
-        })
-        .catch(() => {});
     }
 
     return () => {
-      mounted = false;
       notificationService.cleanup();
       subscription.remove();
     };
-  }, [isUserLoggedIn]);
+  }, [isUserLoggedIn, navigationRef]);
 
   // ─── Session sync (presence + timezone) ──────────────────────────────────
   // Pushes the device's IANA zone up on mount and on every return to the
@@ -391,6 +380,7 @@ export default function RootLayout() {
   // device), so it has already expired by the time we take over and the
   // branded splash is skipped entirely.
   const [brandedSplashDone, setBrandedSplashDone] = useState(false);
+  const [entered, setEntered] = useState(false);
   useEffect(() => {
     if (!fontsSettled) return;
     SplashScreen.hideAsync().catch(() => {});
@@ -401,15 +391,48 @@ export default function RootLayout() {
   // Stage two → the app. Held until the branded splash has had its moment, so
   // a fast boot doesn't flash past the thing we just built.
   useEffect(() => {
-    if (isReady && fontsSettled && brandedSplashDone) {
+    if (!isReady || !fontsSettled || !brandedSplashDone) return;
+    let frame = 0;
+    const enter = () => {
+      // The Stack mounts in this same commit and is occasionally not registered
+      // yet; navigating then throws and takes the app down.
+      if (!navigationRef.isReady()) {
+        frame = requestAnimationFrame(enter);
+        return;
+      }
       if (isUserLoggedIn) {
         router.replace('/(screens)/(tabs)/Home');
       } else {
         Session.clearAllCookies();
         router.replace('/(auth)/welcome');
       }
-    }
-  }, [isReady, fontsSettled, brandedSplashDone, isUserLoggedIn]);
+      setEntered(true);
+    };
+    enter();
+    return () => cancelAnimationFrame(frame);
+  }, [isReady, fontsSettled, brandedSplashDone, isUserLoggedIn, navigationRef]);
+
+  // What launched the app: a notification tap, or a link such as the widget's
+  // `shard://shard/<id>`. Opened here, on top of Home, because pushing a tap any
+  // earlier threw, and a link's screen was replaced by Home.
+  useEffect(() => {
+    if (!entered || !isUserLoggedIn) return;
+    let mounted = true;
+    Promise.all([notificationService.getLaunchNotificationData(), Linking.getInitialURL()])
+      .then(([data, url]) => {
+        if (!mounted) return;
+        if (data && (data.screen || data.chatId || data.shardId)) {
+          routeFromData(data);
+          return;
+        }
+        const path = url?.match(/^shard:\/\/\/*(.+)$/)?.[1];
+        if (path && !/^home\b/i.test(path)) router.push(`/${path}` as any);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [entered, isUserLoggedIn]);
 
   if (!isReady || !fontsSettled || !brandedSplashDone) {
     return <AppSplashScreen />;
