@@ -5,8 +5,18 @@ import * as SecureStore from 'expo-secure-store';
 // List of keys we use for session management
 const SESSION_KEYS = ['x-access-token', 'x-refresh-token', 'x-force-token', 'alerts'];
 
+// SecureStore runs writes and deletes concurrently, so a slow write could land
+// after the delete that was meant to remove it and bring back a logged-out
+// session. Token changes go one at a time, in the order they were asked for.
+let lastChange: Promise<unknown> = Promise.resolve();
+const inOrder = (change: () => Promise<void>): Promise<void> => {
+  const next = lastChange.then(change);
+  lastChange = next.catch(() => {});
+  return next;
+};
+
 const Session = {
-  setCookie: async (cname: string, cvalue: string) => {
+  setCookie: (cname: string, cvalue: string) => inOrder(async () => {
     try {
       if (cvalue === '') {
         await SecureStore.deleteItemAsync(cname);
@@ -18,7 +28,7 @@ const Session = {
     } catch (e) {
       console.error('Error setting cookie:', e);
     }
-  },
+  }),
 
   getCookie: async (cname: string): Promise<string> => {
     try {
@@ -37,13 +47,13 @@ const Session = {
     }
   },
 
-  clearAllCookies: async () => {
+  clearAllCookies: () => inOrder(async () => {
     try {
       await Promise.all(SESSION_KEYS.map((key) => SecureStore.deleteItemAsync(key)));
     } catch (e) {
       console.error('Error clearing cookies:', e);
     }
-  },
+  }),
 
   get: async (key: string) => {
     try {

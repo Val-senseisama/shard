@@ -11,13 +11,14 @@ import { useUserStore } from '~/store/user.store';
  */
 export default function PushTokenRegistration() {
   const user = useUserStore((state) => state.user);
-  const [hasRegistered, setHasRegistered] = useState(false);
+  // Whose notifications this phone receives. A yes/no flag stayed "yes" after a
+  // logout, so the next person to log in was never registered.
+  const [registeredFor, setRegisteredFor] = useState<string | null>(null);
 
   const [registerPushToken] = useMutation(REGISTER_PUSH_TOKEN, {
     onCompleted: (data) => {
       if (data?.registerPushToken?.success) {
         console.log('✅ Push token registered with backend');
-        setHasRegistered(true);
       } else {
         console.error('❌ Failed to register push token:', data?.registerPushToken?.message);
       }
@@ -28,8 +29,13 @@ export default function PushTokenRegistration() {
   });
 
   useEffect(() => {
-    // Only register if user is logged in and we haven't registered yet
-    if (!user || hasRegistered) return;
+    // Logging out unregisters the phone, so signing back in must register again.
+    if (!user) {
+      setRegisteredFor(null);
+      return;
+    }
+    if (registeredFor === user.id) return;
+    let current = true;
 
     const registerToken = async () => {
       try {
@@ -39,14 +45,15 @@ export default function PushTokenRegistration() {
           token = await notificationService.registerForPushNotifications();
         }
 
+        if (!current) return;
         if (token) {
-          console.log('📱 Registering push token with backend:', token.substring(0, 30) + '...');
-          registerPushToken({
+          const { data } = await registerPushToken({
             variables: {
               token,
               platform: Platform.OS,
             },
           });
+          if (current && data?.registerPushToken?.success) setRegisteredFor(user.id);
         } else {
           console.warn('⚠️ Push token not available');
         }
@@ -56,7 +63,10 @@ export default function PushTokenRegistration() {
     };
 
     registerToken();
-  }, [user, hasRegistered]);
+    return () => {
+      current = false;
+    };
+  }, [user, registeredFor]);
 
   return null; // This component has no UI
 }

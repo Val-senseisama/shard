@@ -16,6 +16,26 @@ export async function getDb(): Promise<SQLite.SQLiteDatabase> {
   return _db;
 }
 
+/**
+ * Empties every table that holds account data. `error_logs` stays: it is the
+ * diagnostics outbox and is never shown. One native call, so nothing can
+ * interleave, and the foreign keys are only checked once every table is empty.
+ */
+export async function clearAccountData() {
+  const db = await getDb();
+  const tables = await db.getAllAsync<{ name: string }>(
+    `SELECT name FROM sqlite_master
+     WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('error_logs', 'android_metadata')`
+  );
+  const deletes = tables.map(({ name }) => `DELETE FROM "${name}";`).join('\n');
+  try {
+    await db.execAsync(`BEGIN; PRAGMA defer_foreign_keys = ON; ${deletes} COMMIT;`);
+  } catch (e) {
+    await db.execAsync('ROLLBACK').catch(() => {});
+    throw e;
+  }
+}
+
 async function runMigrations(db: SQLite.SQLiteDatabase) {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   const current = row?.user_version ?? 0;

@@ -13,8 +13,6 @@ export const isLoggedIn = async () => {
     }
     try {
         const decoded: Record<string, any> = jwtDecode(token);
-        console.log("decoded", decoded);
-
         const isExpired = decoded.exp <= Math.floor(Date.now() / 1000);
         if (!decoded.id) return false;
         if (isExpired) {

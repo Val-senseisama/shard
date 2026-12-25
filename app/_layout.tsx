@@ -23,6 +23,7 @@ import {
 import { onError } from '@apollo/client/link/error';
 import { jwtDecode } from 'jwt-decode';
 import Session from '@/helpers/Session';
+import { sessionEpoch } from '@/helpers/sessionEpoch';
 import { CONFIG } from '@/config';
 import { logger } from '@/helpers/Logger';
 
@@ -31,8 +32,11 @@ import { logger } from '@/helpers/Logger';
 
 const middlewareAuthLink = new ApolloLink((operation, forward) =>
   new Observable((observer: Observer<any>) => {
+    let sub: { unsubscribe: () => void } | undefined;
+    let cancelled = false;
     (async () => {
       try {
+        const epoch = sessionEpoch();
         const headers: Record<string, string> = {
           'x-access-token': (await Session.getCookie('x-access-token')) || '',
           'x-refresh-token': (await Session.getCookie('x-refresh-token')) || '',
@@ -42,24 +46,29 @@ const middlewareAuthLink = new ApolloLink((operation, forward) =>
           headers['x-force-token'] = refresh;
           await Session.clearAllCookies();
         }
-        operation.setContext({ headers });
-        const sub = forward(operation).subscribe({
+        if (cancelled) return;
+        operation.setContext({ headers, epoch });
+        sub = forward(operation).subscribe({
           next: (r) => observer.next?.(r),
           error: (e) => observer.error?.(e),
           complete: () => observer.complete?.(),
         });
-        return () => sub.unsubscribe();
       } catch (e) {
         observer.error?.(e);
       }
     })();
+    return () => {
+      cancelled = true;
+      sub?.unsubscribe();
+    };
   })
 );
 
 const afterwareLink = new ApolloLink((operation, forward) =>
   forward(operation).map((response) => {
-    const { response: { headers } = {} as any } = operation.getContext();
-    if (headers) {
+    const { response: { headers } = {} as any, epoch } = operation.getContext();
+    // A reply to the account that just left must not save its tokens again.
+    if (headers && epoch === sessionEpoch()) {
       const accessToken = headers.get('x-access-token');
       if (accessToken) {
         try {
@@ -256,7 +265,7 @@ export default function RootLayout() {
         // Get push token
         const token = await notificationService.registerForPushNotifications();
         if (token) {
-          console.log('📱 Push token obtained:', token.substring(0, 30) + '...');
+          console.log('📱 Push token obtained');
           // Token will be registered with backend by PushTokenRegistration component
         }
       } catch (error) {

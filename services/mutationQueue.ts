@@ -1,5 +1,6 @@
 import { ApolloClient, DocumentNode } from '@apollo/client';
 import { getDb } from './db';
+import { sessionEpoch } from '~/helpers/sessionEpoch';
 import { markTaskComplete, markScheduleTaskComplete, markNotificationRead, markAllNotificationsRead } from './syncService';
 import {
   COMPLETE_TASK,
@@ -57,6 +58,7 @@ export async function enqueue(mutationName: string, variables: object) {
 }
 
 export async function drain(client: ApolloClient<any>) {
+  const epoch = sessionEpoch();
   const db = await getDb();
 
   // Items left in 'processing' from a previous crash — reset them so they retry
@@ -69,6 +71,9 @@ export async function drain(client: ApolloClient<any>) {
   );
 
   for (const row of rows) {
+    // The account changed mid-drain: the rest belongs to whoever just left.
+    if (sessionEpoch() !== epoch) return;
+
     const mutation = MUTATION_MAP[row.mutation_name];
     if (!mutation) {
       await db.runAsync(
@@ -85,6 +90,7 @@ export async function drain(client: ApolloClient<any>) {
 
     try {
       const variables = JSON.parse(row.variables);
+      if (sessionEpoch() !== epoch) return;
       await client.mutate({ mutation, variables });
       await db.runAsync('DELETE FROM mutation_queue WHERE id = ?', [row.id]);
     } catch (err: any) {

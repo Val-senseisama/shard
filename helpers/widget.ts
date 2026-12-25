@@ -1,6 +1,7 @@
 import type { ApolloClient } from '@apollo/client';
 import { GET_MY_SCHEDULE, GET_STREAKS, MY_SIDE_QUESTS } from '@/Graphql/Queries';
 import { COMPLETE_TASK } from '@/Graphql/Mutations';
+import { sessionEpoch } from '@/helpers/sessionEpoch';
 import { buildTodayPlan, type PlanSuggestion } from '@/helpers/todayPlan';
 import {
   clearPendingCompletions,
@@ -71,6 +72,7 @@ function toWidgetTask(suggestion: PlanSuggestion | null): WidgetTask | null {
 export async function syncWidget(client: ApolloClient<any>): Promise<void> {
   if (!isWidgetSupported || !isWidgetInstalled()) return;
 
+  const epoch = sessionEpoch();
   try {
     const [scheduleRes, streakRes, questRes] = await Promise.all([
       client.query({ query: GET_MY_SCHEDULE, fetchPolicy: 'network-only' }),
@@ -113,10 +115,24 @@ export async function syncWidget(client: ApolloClient<any>): Promise<void> {
       updatedAt: Date.now(),
     };
 
-    setWidgetSnapshot(snapshot);
+    if (sessionEpoch() === epoch) setWidgetSnapshot(snapshot);
   } catch {
     // Leave the previous snapshot in place. Stale-but-plausible beats blank.
   }
+}
+
+/** Empties the widget and drops its unsent taps. They belong to the account leaving. */
+export function resetWidget(): void {
+  if (!isWidgetSupported) return;
+  clearPendingCompletions(getPendingCompletions().map((item) => item.taskId));
+  setWidgetSnapshot({
+    streak: 0,
+    doneToday: false,
+    nextTask: null,
+    tasksDone: 0,
+    tasksTotal: 0,
+    updatedAt: Date.now(),
+  });
 }
 
 /**
@@ -139,9 +155,11 @@ export async function drainWidgetCompletions(client: ApolloClient<any>): Promise
   const pending = getPendingCompletions();
   if (pending.length === 0) return 0;
 
+  const epoch = sessionEpoch();
   const sent: string[] = [];
 
   for (const item of pending) {
+    if (sessionEpoch() !== epoch) return sent.length;
     // A malformed entry can never be sent successfully, so drop it rather than
     // retrying it on every foreground forever.
     if (!item.shardId || !item.miniGoalId || item.taskIndex < 0) {
