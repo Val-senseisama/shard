@@ -1,3 +1,4 @@
+import { endSession } from '~/helpers/session.lifecycle';
 import React, { useMemo } from 'react';
 import { View, Text, Image, ScrollView, Switch, Share } from 'react-native';
 import { useColorScheme } from '~/hooks/useColorScheme';
@@ -318,7 +319,6 @@ const Account = () => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const user = useUserStore((state) => state.user);
-  const { logout } = useUserStore();
   const client = useApolloClient();
   const themePref = useAppStore((s) => s.themePref);
   const setThemePref = useAppStore((s) => s.setThemePref);
@@ -461,9 +461,7 @@ const Account = () => {
 
   const handleLogout = async () => {
     try {
-      await client.clearStore();
-      await Session.clearAllCookies();
-      logout();
+      await endSession(client);
       router.replace('/(auth)/welcome');
       Toast.show({ type: 'success', text1: 'Logged out successfully' });
     } catch (error) {

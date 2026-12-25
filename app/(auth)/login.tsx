@@ -14,7 +14,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useMutation } from '@apollo/client';
+import { useApolloClient, useMutation } from '@apollo/client';
+import { beginSession } from '~/helpers/session.lifecycle';
 import { LOGIN, GOOGLE_SIGN_IN } from '@/Graphql/Mutations';
 import { deviceTimeZone } from '~/helpers/dateKeys';
 import Session from '@/helpers/Session';
@@ -37,6 +38,7 @@ const Login = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const client = useApolloClient();
   const [googleInProgress, setGoogleInProgress] = useState(false);
   const isSigningIn = useRef(false);
 
@@ -45,8 +47,7 @@ const Login = () => {
   const [loginMutation, { loading: loginLoading }] = useMutation(LOGIN, {
     onCompleted: async (data) => {
       if (data.login.accessToken) {
-        await Session.setCookie('x-access-token', data.login.accessToken);
-        await Session.setCookie('x-refresh-token', data.login.refreshToken);
+        await beginSession(client, data.login);
         setUser(data.login.user);
         router.replace('/(screens)/Home');
       } else {
@@ -141,8 +142,7 @@ const Login = () => {
   const [googleSignIn, { loading: googleLoading }] = useMutation(GOOGLE_SIGN_IN, {
     onCompleted: async (data) => {
       if (data.googleSignIn?.accessToken) {
-        await Session.setCookie('x-access-token', data.googleSignIn.accessToken);
-        await Session.setCookie('x-refresh-token', data.googleSignIn.refreshToken);
+        await beginSession(client, data.googleSignIn);
         setUser(data.googleSignIn.user);
         router.replace('/(screens)/Home');
       }

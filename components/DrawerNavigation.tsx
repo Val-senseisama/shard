@@ -10,7 +10,8 @@ import React from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
 import { useColorScheme } from '~/hooks/useColorScheme';
 import { router } from 'expo-router';
-import Session from '@/helpers/Session';
+import { useApolloClient } from '@apollo/client';
+import { endSession } from '~/helpers/session.lifecycle';
 import images from '@/constants/images';
 import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { avatarUri } from '~/helpers/avatarUri';
@@ -173,8 +174,9 @@ const DrawerNavigation = ({ isOpen, onClose, user }: DrawerNavigationProps) => {
     };
   });
 
+  const client = useApolloClient();
   const handleLogout = async () => {
-    await Session.clearAllCookies();
+    await endSession(client);
     router.replace('/login');
   };
 

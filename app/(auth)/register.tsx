@@ -15,7 +15,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMutation } from '@apollo/client';
+import { useApolloClient, useMutation } from '@apollo/client';
+import { beginSession } from '~/helpers/session.lifecycle';
 import { REGISTER, LOGIN, GOOGLE_SIGN_IN } from '@/Graphql/Mutations';
 import Session from '@/helpers/Session';
 import { getClientId, WEB_CLIENT_ID } from '~/helpers/ClientID';
@@ -42,6 +43,7 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [accepted, setAccepted] = useState(false);
   const [registering, setRegistering] = useState(false);
+  const client = useApolloClient();
   const [googleInProgress, setGoogleInProgress] = useState(false);
   // Prefilled from an invite deep-link (?ref=CODE); still editable.
   const { ref } = useLocalSearchParams<{ ref?: string }>();
@@ -82,8 +84,7 @@ const Register = () => {
   const [loginMutation] = useMutation(LOGIN, {
     onCompleted: async (data) => {
       if (data.login?.accessToken) {
-        await Session.setCookie('x-access-token', data.login.accessToken);
-        await Session.setCookie('x-refresh-token', data.login.refreshToken);
+        await beginSession(client, data.login);
         setUser(data.login.user);
         router.replace('/(screens)/Home');
       }
@@ -235,10 +236,8 @@ const Register = () => {
 
   const [googleSignIn, { loading: googleLoading }] = useMutation(GOOGLE_SIGN_IN, {
     onCompleted: async (data) => {
-      console.log('Google Sign-In completed:', data);
       if (data?.googleSignIn?.accessToken) {
-        await Session.setCookie('x-access-token', data.googleSignIn.accessToken);
-        await Session.setCookie('x-refresh-token', data.googleSignIn.refreshToken);
+        await beginSession(client, data.googleSignIn);
         setUser(data.googleSignIn.user);
         router.replace('/(screens)/Home');
       }
